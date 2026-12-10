@@ -18,13 +18,20 @@ import {
   Car,
   Timer,
   Droplets,
+  Shirt,
+  Cat,
+  Laptop,
+  Wrench,
+  Gauge,
+  KeyRound,
 } from "lucide-react";
+import { IndustryHeroArtwork } from "./IndustryHeroArtwork";
 
-type FilterType = "all" | "webapp" | "iot" | "ai";
+type FilterType = "all" | "webapp" | "business" | "iot" | "ai";
 
 interface ShowcaseItem {
   id: string;
-  group: "webapp" | "iot" | "ai";
+  group: "webapp" | "business" | "iot" | "ai";
   category: string;
   title: string;
   description: string;
@@ -36,8 +43,11 @@ interface ShowcaseItem {
   ctaLabel: string;
   image?: string;
   badgeText?: string;
+  artworkSlug?: string;
+  artworkAccent?: string;
   visualType:
     | "image"
+    | "artwork"
     | "nusaforge"
     | "creator"
     | "social"
@@ -48,33 +58,33 @@ const PROJECTS: ShowcaseItem[] = [
   {
     id: "astrajingga-tour",
     group: "webapp",
-    category: "LIVE WEB APP · 3D PARALLAX TRAVEL CATALOG",
+    category: "1-PAGE 3D MORPH · TRAVEL CATALOG",
     title: "Astrajingga Tour — Gathering Pangalengan",
     description:
-      "5-layer 3D parallax tour & corporate gathering web app for PT. Astrajingga Ceria Wisata with transparent foreground cutouts, official catalog theme, 6 1D/2D1N packages & live PAX calculator.",
-    metrics: "6 Tour Packages · 5-Layer 3D Parallax",
-    stack: ["3D Parallax", "Transparent Layers", "Live Calculator", "WhatsApp API"],
+      "6-scene 1-page 3D scroll-to-morph travel app for PT. Astrajingga Ceria Wisata with transparent foreground parallax, animated Tour Bus map, 6 1D/2D1N packages & PAX calculator.",
+    metrics: "6 Scenes · Three.js 3D + Tour Bus",
+    stack: ["1-Page Morph", "Three.js 3D", "Tour Bus Map", "WhatsApp API"],
     icon: Compass,
     href: "/demo/astrajingga-tour",
     ctaLabel: "Launch 3D Demo",
     image: "/images/astrajingga-hero.jpg",
-    badgeText: "5-Layer 3D Parallax",
+    badgeText: "6-Scene 3D Morph",
     visualType: "image",
   },
   {
     id: "umkm-resto",
     group: "webapp",
-    category: "LIVE WEB APP · D2C RESTO & POS OS",
+    category: "1-PAGE 3D MORPH · D2C RESTO POS",
     title: "Rasa — UMKM Smart Resto & Kitchen OS",
     description:
-      "Playful tactile D2C resto web app with full real-time flow: QR table self-order, QRIS payment, instant cashier notification, Kitchen Display System (KDS), delivery & auto stock control.",
-    metrics: "4 Connected Stations · Auto Stock Sync",
-    stack: ["QR Self-Order", "Cashier POS", "Kitchen KDS", "Admin Inventory"],
+      "Locked 100vh 5-scene scroll-to-morph F&B web app: QR table self-order, QRIS payment, instant cashier notification, Kitchen Display System (KDS), delivery & auto stock control.",
+    metrics: "5 Morph Scenes · 4 Connected Stations",
+    stack: ["1-Page Morph", "QR Self-Order", "Cashier POS", "Kitchen KDS"],
     icon: UtensilsCrossed,
     href: "/demo/umkm-resto",
     ctaLabel: "Try Interactive POS",
     image: "/images/resto-dish-nasgor.jpg",
-    badgeText: "Live 4-Station POS",
+    badgeText: "5-Scene 3D POS",
     visualType: "image",
   },
   {
@@ -84,7 +94,7 @@ const PROJECTS: ShowcaseItem[] = [
     title: "NusaForge — Multivendor Gaming Market",
     description:
       "Automated multivendor marketplace engineered for gamers with structured buy/sell workflows, vendor storefronts, automated order routing, and escrow-ready transaction flows.",
-    metrics: "Live at nusaforge.com · Multivendor Automation",
+    metrics: "Live at nusaforge.com · Multivendor",
     stack: ["Multivendor", "Automated Escrow", "Gamer Market", "Web App"],
     icon: Gamepad2,
     href: "https://nusaforge.com",
@@ -92,6 +102,108 @@ const PROJECTS: ShowcaseItem[] = [
     ctaLabel: "Visit nusaforge.com",
     visualType: "nusaforge",
   },
+  // 6 NEW INDUSTRY 1-PAGE 3D SCROLL-TO-MORPH WEB APPS
+  {
+    id: "fashion-store",
+    group: "business",
+    category: "1-PAGE 3D MORPH · TOKO BAJU",
+    title: "Velora Atelier — Fashion Boutique",
+    description:
+      "Editorial fashion boutique web app with 3D Three.js rings, multi-axis morph transitions, size/variant pricing configurator, smart fitting flow & instant WhatsApp checkout.",
+    metrics: "4 Morph Scenes · Live Size Bag",
+    stack: ["Fashion Store", "Three.js 3D", "Size Selector", "WA Checkout"],
+    icon: Shirt,
+    href: "/demo/fashion-store",
+    ctaLabel: "Launch Boutique",
+    image: "/images/demo-fashion.jpg",
+    badgeText: "Toko Baju · 3D",
+    visualType: "image",
+  },
+  {
+    id: "pet-food",
+    group: "business",
+    category: "1-PAGE 3D MORPH · MAKANAN KUCING",
+    title: "Purra Nutrition — Cat Food Store",
+    description:
+      "Warm playful cat nutrition web app with Kitten/Adult/Hairball formulas, monthly subscription & 3-pack bundle discount calculator, feeding guide, and 1-click WA order.",
+    metrics: "4 Morph Scenes · Auto-Sub -18%",
+    stack: ["Pet Nutrition", "Three.js 3D", "Bundle Calc", "WA Order"],
+    icon: Cat,
+    href: "/demo/pet-food",
+    ctaLabel: "Launch Pet Store",
+    artworkSlug: "pet-food",
+    artworkAccent: "#F97316",
+    badgeText: "Makanan Kucing · 3D",
+    visualType: "artwork",
+  },
+  {
+    id: "electronics-store",
+    group: "business",
+    category: "1-PAGE 3D MORPH · ELEKTRONIK",
+    title: "Voltix Labs — Flagship Tech & Gadgets",
+    description:
+      "Cyber-obsidian electronics store web app featuring laptop/phone/audio catalog, 0% installment & Voltix Care 2-year warranty selector, IMEI verify flow & insured delivery.",
+    metrics: "4 Morph Scenes · 0% Cicilan",
+    stack: ["Electronics", "Three.js 3D", "Trade-In AI", "WA Checkout"],
+    icon: Laptop,
+    href: "/demo/electronics-store",
+    ctaLabel: "Launch Tech Store",
+    artworkSlug: "electronics-store",
+    artworkAccent: "#06B6D4",
+    badgeText: "Elektronik · 3D",
+    visualType: "artwork",
+  },
+  {
+    id: "bengkel-motor",
+    group: "business",
+    category: "1-PAGE 3D MORPH · BENGKEL MOTOR",
+    title: "Apex Moto Garage — Smart Motorcycle Pit",
+    description:
+      "High-tech motorcycle workshop app: book oil change, CVT, injection tune-up & brake overhaul by engine CC (110cc–250cc+), live Pit Bay queue & transparent WA estimate.",
+    metrics: "4 Morph Scenes · Live Pit Queue",
+    stack: ["Bengkel Motor", "Three.js 3D", "CC Pricing", "Pit Booking"],
+    icon: Wrench,
+    href: "/demo/bengkel-motor",
+    ctaLabel: "Launch Moto Pit",
+    image: "/images/demo-bengkel-motor.jpg",
+    badgeText: "Bengkel Motor · 3D",
+    visualType: "image",
+  },
+  {
+    id: "bengkel-mobil",
+    group: "business",
+    category: "1-PAGE 3D MORPH · BENGKEL MOBIL",
+    title: "Kronos Auto Works — Car Service & Detailing",
+    description:
+      "Executive automotive workshop & ceramic coating web app with City Car/MPV/SUV pricing tiers, live OBD-II diagnostic progress workflow, and concierge home pickup.",
+    metrics: "4 Morph Scenes · OBD-II + Coating",
+    stack: ["Bengkel Mobil", "Three.js 3D", "32-Pt Inspect", "Home Pickup"],
+    icon: Gauge,
+    href: "/demo/bengkel-mobil",
+    ctaLabel: "Launch Auto Works",
+    artworkSlug: "bengkel-mobil",
+    artworkAccent: "#E11D48",
+    badgeText: "Bengkel Mobil · 3D",
+    visualType: "artwork",
+  },
+  {
+    id: "rental-kendaraan",
+    group: "business",
+    category: "1-PAGE 3D MORPH · RENTAL KENDARAAN",
+    title: "Voyager Fleet — Car & Bike Rental",
+    description:
+      "Modern fleet rental web app for MPV, SUV, City Car & Big Scooter with Lepas Kunci / + Sopir / All-In instant rate calculator, 3-minute e-KYC & 24/7 airport delivery.",
+    metrics: "4 Morph Scenes · Lepas Kunci / Sopir",
+    stack: ["Rental Fleet", "Three.js 3D", "Rate Calc", "WA Booking"],
+    icon: KeyRound,
+    href: "/demo/rental-kendaraan",
+    ctaLabel: "Launch Fleet App",
+    artworkSlug: "rental-kendaraan",
+    artworkAccent: "#F59E0B",
+    badgeText: "Rental · 3D",
+    visualType: "artwork",
+  },
+  // 3 IOT & HARDWARE AUTOMATIONS
   {
     id: "iot-smart-parking",
     group: "iot",
@@ -140,6 +252,7 @@ const PROJECTS: ShowcaseItem[] = [
     badgeText: "IoT · Hydraulic Wash",
     visualType: "image",
   },
+  // 3 AGENTIC AI SYSTEMS
   {
     id: "content-creator-agent",
     group: "ai",
@@ -196,6 +309,23 @@ function ProjectVisual({ item }: { item: ShowcaseItem }) {
         <div className="absolute inset-0 bg-gradient-to-t from-[#04060A]/90 via-[#04060A]/20 to-transparent" />
         {item.badgeText && (
           <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/20 text-[10px] font-semibold tracking-wider uppercase text-sky-200">
+            {item.badgeText}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (item.visualType === "artwork" && item.artworkSlug) {
+    return (
+      <div className="relative w-full h-56 rounded-2xl overflow-hidden border border-white/15">
+        <IndustryHeroArtwork
+          slug={item.artworkSlug}
+          accentHex={item.artworkAccent || "#38bdf8"}
+          compact
+        />
+        {item.badgeText && (
+          <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/20 text-[10px] font-semibold tracking-wider uppercase text-sky-200 z-20">
             {item.badgeText}
           </div>
         )}
@@ -396,7 +526,7 @@ export function SelectedWorkSection() {
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 text-[12px] tracking-[0.22em] text-sky-300/85 uppercase">
               <span className="w-1.5 h-1.5 rounded-full bg-sky-300" />
-              <span>Featured Web Apps, IoT Hardware &amp; Agentic AI</span>
+              <span>15 Live Web Apps, Business Demos, IoT &amp; Agentic AI</span>
             </div>
             <h2 className="text-[34px] sm:text-[48px] font-normal tracking-[-0.03em] leading-[1.08] text-white">
               Live Web Apps, IoT &amp; Autonomous Systems.
@@ -406,9 +536,10 @@ export function SelectedWorkSection() {
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-1 p-1.5 rounded-full glass-pill self-start lg:self-auto shrink-0">
             {(
               [
-                { id: "all", label: "All (9)" },
-                { id: "webapp", label: "Web Apps (3)" },
-                { id: "iot", label: "IoT & Hardware (3)" },
+                { id: "all", label: "All (15)" },
+                { id: "webapp", label: "Flagship (3)" },
+                { id: "business", label: "Business & UMKM (6)" },
+                { id: "iot", label: "IoT (3)" },
                 { id: "ai", label: "Agentic AI (3)" },
               ] as const
             ).map((tab) => (

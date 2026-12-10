@@ -337,7 +337,7 @@ export function HeroSection() {
                 href="#work"
                 className="btn-metallic inline-flex items-center gap-2 px-6 py-3 rounded-full text-[14px] font-semibold tracking-tight"
               >
-                <span>Explore 9 Live Systems</span>
+                <span>Explore 15 Live Systems</span>
                 <ArrowUpRight className="w-4 h-4" />
               </a>
               <button
