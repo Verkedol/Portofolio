@@ -15,13 +15,16 @@ import {
   Gamepad2,
   UtensilsCrossed,
   ExternalLink,
+  Car,
+  Timer,
+  Droplets,
 } from "lucide-react";
 
-type FilterType = "all" | "webapp" | "ai";
+type FilterType = "all" | "webapp" | "iot" | "ai";
 
 interface ShowcaseItem {
   id: string;
-  group: "webapp" | "ai";
+  group: "webapp" | "iot" | "ai";
   category: string;
   title: string;
   description: string;
@@ -31,10 +34,11 @@ interface ShowcaseItem {
   href: string;
   external?: boolean;
   ctaLabel: string;
+  image?: string;
+  badgeText?: string;
   visualType:
-    | "astrajingga"
+    | "image"
     | "nusaforge"
-    | "umkm"
     | "creator"
     | "social"
     | "branding";
@@ -44,16 +48,34 @@ const PROJECTS: ShowcaseItem[] = [
   {
     id: "astrajingga-tour",
     group: "webapp",
-    category: "LIVE WEB APP · 3D PARALLAX TRAVEL",
+    category: "LIVE WEB APP · MOUNTAIN RETREAT STYLE",
     title: "Astrajingga Tour — Gathering Pangalengan",
     description:
-      "Interactive 3D parallax tour & corporate gathering web app for PT. Astrajingga Ceria Wisata with live 20–55 PAX budget calculator, 1D & 2D1N catalog, and 1-click WhatsApp booking.",
+      "3D parallax luxury mountain retreat web app for PT. Astrajingga Ceria Wisata with floating hotspot pins, 6 official 1D/2D1N packages, live 20–55 PAX budget calculator & WhatsApp booking.",
     metrics: "6 Tour Packages · Live PAX Calculator",
     stack: ["3D Parallax", "Next.js", "Live Calculator", "WhatsApp API"],
     icon: Compass,
     href: "/demo/astrajingga-tour",
-    ctaLabel: "Launch 3D Demo",
-    visualType: "astrajingga",
+    ctaLabel: "Launch Retreat Demo",
+    image: "/images/astrajingga-retreat-hero.jpg",
+    badgeText: "3D Parallax Retreat",
+    visualType: "image",
+  },
+  {
+    id: "umkm-resto",
+    group: "webapp",
+    category: "LIVE WEB APP · D2C RESTO & POS OS",
+    title: "Rasa — UMKM Smart Resto & Kitchen OS",
+    description:
+      "Playful tactile D2C resto web app with full real-time flow: QR table self-order, QRIS payment, instant cashier notification, Kitchen Display System (KDS), delivery & auto stock control.",
+    metrics: "4 Connected Stations · Auto Stock Sync",
+    stack: ["QR Self-Order", "Cashier POS", "Kitchen KDS", "Admin Inventory"],
+    icon: UtensilsCrossed,
+    href: "/demo/umkm-resto",
+    ctaLabel: "Try Interactive POS",
+    image: "/images/resto-dish-nasgor.jpg",
+    badgeText: "Live 4-Station POS",
+    visualType: "image",
   },
   {
     id: "nusaforge",
@@ -71,18 +93,52 @@ const PROJECTS: ShowcaseItem[] = [
     visualType: "nusaforge",
   },
   {
-    id: "umkm-resto",
-    group: "webapp",
-    category: "LIVE WEB APP · UMKM POS & KITCHEN OS",
-    title: "UMKM Smart Resto — QR Meja to Kitchen",
+    id: "iot-smart-parking",
+    group: "iot",
+    category: "IOT AUTOMATION · ANPR & CASHLESS",
+    title: "Paperless Cashless Smart Parking System",
     description:
-      "Complete end-to-end F&B web app: QR table self-order, QRIS/cash payment, instant cashier notification, Kitchen Display System (KDS), delivery status, and automated admin stock control.",
-    metrics: "4 Connected Stations · Auto Stock Sync",
-    stack: ["QR Self-Order", "Cashier POS", "Kitchen KDS", "Admin Inventory"],
-    icon: UtensilsCrossed,
-    href: "/demo/umkm-resto",
-    ctaLabel: "Try Interactive POS",
-    visualType: "umkm",
+      "Zero-ticket parking automation: scan barcode on phone at entry, AI ANPR camera automatically reads license plate at exit, opens barrier gate, and auto-deducts fee from app balance.",
+    metrics: "<0.8s ANPR Plate Scan · 100% Paperless",
+    stack: ["AI ANPR Camera", "Auto Barrier Gate", "App Balance", "QR Entry"],
+    icon: Car,
+    href: "/demo/iot-automation",
+    ctaLabel: "Try Gate Simulator",
+    image: "/images/iot-smart-parking.jpg",
+    badgeText: "IoT · ANPR Parking",
+    visualType: "image",
+  },
+  {
+    id: "iot-smart-laundry",
+    group: "iot",
+    category: "IOT AUTOMATION · UNMANNED FACE-ID CCTV",
+    title: "Autonomous Coinless Smart Laundry",
+    description:
+      "24/7 unmanned self-service laundry: scan QR to instantly unlock washer/dryer with live wash & dry countdown timers, zero on-site staff, monitored via AI Face-ID member CCTV.",
+    metrics: "Zero Staff Needed · AI Face-ID CCTV",
+    stack: ["QR Door Unlock", "Live Timers", "Face-ID CCTV", "IoT Relay"],
+    icon: Timer,
+    href: "/demo/iot-automation",
+    ctaLabel: "Try Laundry Demo",
+    image: "/images/iot-smart-laundry.jpg",
+    badgeText: "IoT · Smart Laundry",
+    visualType: "image",
+  },
+  {
+    id: "iot-touchless-motowash",
+    group: "iot",
+    category: "IOT AUTOMATION · HYDRAULIC TOUCHLESS",
+    title: "Touchless Hydraulic Motorcycle Wash",
+    description:
+      "Fully automated touchless wash bay: scan QR, pay cashless, motorcycle enters wash enclosure, robotic hydraulic arms spray snow foam & high-pressure rinse, air-dry, and finish.",
+    metrics: "100% Touchless · Automated Hydraulic Bay",
+    stack: ["QR Pay Trigger", "Hydraulic Arms", "Auto Air-Dry", "PLC + Web"],
+    icon: Droplets,
+    href: "/demo/iot-automation",
+    ctaLabel: "Try Wash Simulator",
+    image: "/images/iot-touchless-motowash.jpg",
+    badgeText: "IoT · Hydraulic Wash",
+    visualType: "image",
   },
   {
     id: "content-creator-agent",
@@ -128,28 +184,26 @@ const PROJECTS: ShowcaseItem[] = [
   },
 ];
 
-function ProjectVisual({ type }: { type: ShowcaseItem["visualType"] }) {
-  if (type === "astrajingga") {
+function ProjectVisual({ item }: { item: ShowcaseItem }) {
+  if (item.visualType === "image" && item.image) {
     return (
-      <div className="relative w-full h-56 rounded-2xl overflow-hidden bg-[#062114] border border-emerald-300/25">
+      <div className="relative w-full h-56 rounded-2xl overflow-hidden bg-[#060B14] border border-white/15">
         <img
-          src="/images/astrajingga-hero.jpg"
-          alt="Astrajingga Tour Gathering Pangalengan"
+          src={item.image}
+          alt={item.title}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#04180E] via-[#04180E]/30 to-transparent" />
-        <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#FACC15] text-[#062114] text-[10px] font-extrabold tracking-wider uppercase">
-          3D Parallax Demo
-        </div>
-        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] text-emerald-50">
-          <span className="font-semibold">Situ Cileunca · Pangalengan</span>
-          <span className="text-[#FACC15] font-bold">1D &amp; 2D1N</span>
-        </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-[#04060A]/90 via-[#04060A]/20 to-transparent" />
+        {item.badgeText && (
+          <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/20 text-[10px] font-semibold tracking-wider uppercase text-sky-200">
+            {item.badgeText}
+          </div>
+        )}
       </div>
     );
   }
 
-  if (type === "nusaforge") {
+  if (item.visualType === "nusaforge") {
     return (
       <div className="relative w-full h-56 rounded-2xl overflow-hidden bg-[#070B16] border border-violet-400/25 p-4 flex flex-col justify-between">
         <div
@@ -196,45 +250,7 @@ function ProjectVisual({ type }: { type: ShowcaseItem["visualType"] }) {
     );
   }
 
-  if (type === "umkm") {
-    return (
-      <div className="relative w-full h-56 rounded-2xl overflow-hidden bg-[#060B14] border border-amber-300/25 p-4 flex flex-col justify-between">
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(circle at 25% 25%, rgba(251,191,36,0.2), transparent 58%), radial-gradient(circle at 80% 80%, rgba(56,189,248,0.18), transparent 58%)",
-          }}
-        />
-        <div className="relative z-10 flex items-center justify-between text-[10px] tracking-[0.18em] uppercase">
-          <span className="text-amber-200 font-semibold">UMKM RESTO OS</span>
-          <span className="px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200">
-            INTERACTIVE DEMO
-          </span>
-        </div>
-        <div className="relative z-10 grid grid-cols-2 gap-2 text-[10px]">
-          <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10">
-            <span className="text-sky-300 font-semibold block">01 · QR Meja</span>
-            <span className="text-slate-300">Self-Order &amp; QRIS</span>
-          </div>
-          <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10">
-            <span className="text-amber-300 font-semibold block">02 · Kasir POS</span>
-            <span className="text-slate-300">Notif Real-Time</span>
-          </div>
-          <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10">
-            <span className="text-violet-300 font-semibold block">03 · Kitchen</span>
-            <span className="text-slate-300">Antrean &amp; Antar</span>
-          </div>
-          <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10">
-            <span className="text-emerald-300 font-semibold block">04 · Admin</span>
-            <span className="text-slate-300">Kontrol Stok Auto</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (type === "creator") {
+  if (item.visualType === "creator") {
     return (
       <div className="relative w-full h-56 rounded-2xl overflow-hidden bg-[#060B14] border border-white/10 p-4 flex flex-col justify-between">
         <div
@@ -283,7 +299,7 @@ function ProjectVisual({ type }: { type: ShowcaseItem["visualType"] }) {
     );
   }
 
-  if (type === "social") {
+  if (item.visualType === "social") {
     return (
       <div className="relative w-full h-56 rounded-2xl overflow-hidden bg-[#060B14] border border-white/10 p-4 flex flex-col justify-between">
         <div
@@ -380,25 +396,26 @@ export function SelectedWorkSection() {
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 text-[12px] tracking-[0.22em] text-sky-300/85 uppercase">
               <span className="w-1.5 h-1.5 rounded-full bg-sky-300" />
-              <span>Featured Web Apps &amp; Agentic AI Portfolio</span>
+              <span>Featured Web Apps, IoT Hardware &amp; Agentic AI</span>
             </div>
             <h2 className="text-[34px] sm:text-[48px] font-normal tracking-[-0.03em] leading-[1.08] text-white">
-              Live Web Apps &amp; Autonomous Systems.
+              Live Web Apps, IoT &amp; Autonomous Systems.
             </h2>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 p-1.5 rounded-full glass-pill self-start lg:self-auto">
+          <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-full glass-pill self-start lg:self-auto">
             {(
               [
-                { id: "all", label: "All Portfolio (6)" },
-                { id: "webapp", label: "Live Web Apps (3)" },
+                { id: "all", label: "All (9)" },
+                { id: "webapp", label: "Web Apps (3)" },
+                { id: "iot", label: "IoT & Hardware (3)" },
                 { id: "ai", label: "Agentic AI (3)" },
               ] as const
             ).map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setFilter(tab.id)}
-                className={`px-4 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                className={`px-3.5 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${
                   filter === tab.id
                     ? "bg-white text-[#05070C] font-semibold"
                     : "text-slate-300 hover:text-white"
@@ -419,14 +436,14 @@ export function SelectedWorkSection() {
                 key={project.id}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.5, delay: (idx % 3) * 0.08 }}
+                viewport={{ once: true, amount: 0.12 }}
+                transition={{ duration: 0.45, delay: (idx % 3) * 0.06 }}
                 className="group relative rounded-[26px] p-5 sm:p-6 bg-white/[0.02] border border-white/10 hover:border-sky-300/35 transition-all duration-300 flex flex-col justify-between overflow-hidden"
               >
                 <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sky-300/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
                 <div>
-                  <ProjectVisual type={project.visualType} />
+                  <ProjectVisual item={project} />
 
                   <div className="mt-6 flex items-center justify-between gap-2">
                     <span className="text-[10px] font-medium tracking-[0.22em] text-sky-300/80 uppercase">

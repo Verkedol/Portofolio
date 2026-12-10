@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Caveat, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -8,10 +8,23 @@ const inter = Inter({
   display: "swap",
 });
 
+const caveat = Caveat({
+  subsets: ["latin"],
+  variable: "--font-caveat",
+  display: "swap",
+});
+
+const barlowCondensed = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  variable: "--font-condensed",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "DivergixStudio — Yusup Suryadi | Web App Studio & AI Agency HQ",
   description:
-    "DivergixStudio by Yusup Suryadi — flagship design studio, web application engineering house, and autonomous agentic AI agency.",
+    "DivergixStudio by Yusup Suryadi — flagship design studio, web application engineering house, IoT automation, and autonomous agentic AI agency.",
 };
 
 export default function RootLayout({
@@ -20,7 +33,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} dark`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${caveat.variable} ${barlowCondensed.variable} dark`}
+    >
       <body className="bg-[#04060A] text-white selection:bg-sky-300/30 selection:text-white">
         {children}
       </body>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
-  UtensilsCrossed,
+  ArrowRight,
   QrCode,
   CreditCard,
   Bell,
@@ -29,6 +29,7 @@ interface MenuItem {
   stock: number;
   minStock: number;
   tag: string;
+  image?: string;
 }
 
 type OrderStatus =
@@ -65,6 +66,17 @@ const INITIAL_MENU: MenuItem[] = [
     stock: 18,
     minStock: 5,
     tag: "Best Seller",
+    image: "/images/resto-dish-nasgor.jpg",
+  },
+  {
+    id: "m5",
+    name: "Matcha Oat Latte Iced",
+    category: "Minuman",
+    price: 26000,
+    stock: 15,
+    minStock: 5,
+    tag: "Hero Drink",
+    image: "/images/resto-drink-matcha.jpg",
   },
   {
     id: "m2",
@@ -94,15 +106,6 @@ const INITIAL_MENU: MenuItem[] = [
     tag: "Favorit",
   },
   {
-    id: "m5",
-    name: "Matcha Oat Latte Iced",
-    category: "Minuman",
-    price: 26000,
-    stock: 15,
-    minStock: 5,
-    tag: "New",
-  },
-  {
     id: "m6",
     name: "Platter Pisang & Singkong Keju",
     category: "Snack",
@@ -123,9 +126,9 @@ const INITIAL_ORDERS: Order[] = [
     status: "DIPROSES_KITCHEN",
     items: [
       { menuId: "m1", name: "Nasi Goreng Rempah Signature", price: 32000, qty: 2 },
-      { menuId: "m4", name: "Kopi Susu Gula Aren HQ", price: 22000, qty: 2 },
+      { menuId: "m5", name: "Matcha Oat Latte Iced", price: 26000, qty: 2 },
     ],
-    total: 108000,
+    total: 116000,
     createdAt: "14:42",
   },
 ];
@@ -138,29 +141,22 @@ function formatIDR(n: number) {
   }).format(n);
 }
 
-const STATUS_META: Record<
-  OrderStatus,
-  { label: string; badge: string; step: number }
-> = {
+const STATUS_META: Record<OrderStatus, { label: string; badge: string }> = {
   MENUNGGU_KASIR: {
     label: "Notif Masuk Kasir",
-    badge: "bg-amber-400/15 text-amber-200 border-amber-300/35",
-    step: 1,
+    badge: "bg-[#F6E47A] text-[#522B18] border-[#522B18]/20",
   },
   DIPROSES_KITCHEN: {
     label: "Dimasak di Kitchen",
-    badge: "bg-sky-400/15 text-sky-200 border-sky-300/35",
-    step: 2,
+    badge: "bg-[#FDD9C2] text-[#522B18] border-[#522B18]/20",
   },
   SIAP_ANTAR: {
     label: "Siap Diantar ke Meja",
-    badge: "bg-violet-400/15 text-violet-200 border-violet-300/35",
-    step: 3,
+    badge: "bg-[#EE535C]/15 text-[#9B1C24] border-[#EE535C]/30",
   },
   SELESAI_DIANTAR: {
     label: "Pesanan Diantar ✓",
-    badge: "bg-emerald-400/15 text-emerald-200 border-emerald-300/35",
-    step: 4,
+    badge: "bg-emerald-100 text-emerald-900 border-emerald-300",
   },
 };
 
@@ -172,16 +168,14 @@ export default function UmkmRestoDemoPage() {
   const [menu, setMenu] = useState<MenuItem[]>(INITIAL_MENU);
   const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
 
-  // Customer QR Table State
   const [table, setTable] = useState("Meja 01");
-  const [cart, setCart] = useState<Record<string, number>>({ m1: 1, m4: 1 });
+  const [cart, setCart] = useState<Record<string, number>>({ m1: 1, m5: 1 });
   const [paymentMethod, setPaymentMethod] = useState<
     "QRIS" | "Tunai Kasir" | "E-Wallet"
   >("QRIS");
   const [note, setNote] = useState("");
   const [toast, setToast] = useState<string | null>(null);
 
-  // Admin Add New Menu State
   const [newMenuName, setNewMenuName] = useState("");
   const [newMenuPrice, setNewMenuPrice] = useState("25000");
 
@@ -202,7 +196,6 @@ export default function UmkmRestoDemoPage() {
   const handleCheckout = () => {
     if (cartItems.length === 0) return;
 
-    // Auto-deduct stock immediately
     setMenu((prev) =>
       prev.map((m) => {
         const ordered = cart[m.id] || 0;
@@ -233,7 +226,7 @@ export default function UmkmRestoDemoPage() {
     setCart({});
     setNote("");
     triggerToast(
-      `Pesanan ${newOrder.id} (${table}) terkirim! Notifikasi masuk ke Kasir & stok otomatis berkurang.`
+      `Pesanan ${newOrder.id} (${table}) terkirim ke Kasir & stok otomatis berkurang!`
     );
   };
 
@@ -249,8 +242,7 @@ export default function UmkmRestoDemoPage() {
           : o
       )
     );
-    const label = STATUS_META[nextStatus].label;
-    triggerToast(`Order ${id} diperbarui: ${label}`);
+    triggerToast(`Order ${id}: ${STATUS_META[nextStatus].label}`);
   };
 
   const handleRestock = (menuId: string, delta: number) => {
@@ -292,638 +284,841 @@ export default function UmkmRestoDemoPage() {
     .filter((o) => o.paid)
     .reduce((sum, o) => sum + o.total, 0);
 
+  const jumpToStation = (station: typeof activeTab) => {
+    setActiveTab(station);
+    const el = document.getElementById("pos-workspace");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
-    <div className="min-h-screen bg-[#05080F] text-white">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-50 px-4 sm:px-8 py-3.5 bg-[#05080F]/90 backdrop-blur-xl border-b border-white/10">
-        <div className="max-w-[1380px] mx-auto flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/#work"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>DivergixStudio HQ</span>
-            </Link>
-            <div className="flex items-center gap-2 pl-2 border-l border-white/15">
-              <UtensilsCrossed className="w-4 h-4 text-sky-300" />
-              <span className="text-xs sm:text-sm font-semibold tracking-tight text-white">
-                UMKM Smart Resto &amp; Kitchen OS
-              </span>
-            </div>
-          </div>
-
-          {/* 4-Station Live Role Switcher */}
-          <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-white/[0.04] border border-white/10">
-            <button
-              onClick={() => setActiveTab("pelanggan")}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                activeTab === "pelanggan"
-                  ? "bg-white text-[#05080F]"
-                  : "text-slate-300 hover:text-white"
-              }`}
-            >
-              <QrCode className="w-3.5 h-3.5" />
-              <span>1. QR Meja</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab("kasir")}
-              className={`relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                activeTab === "kasir"
-                  ? "bg-white text-[#05080F]"
-                  : "text-slate-300 hover:text-white"
-              }`}
-            >
-              <Bell className="w-3.5 h-3.5" />
-              <span>2. Kasir POS</span>
-              {pendingCashierCount > 0 && (
-                <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-amber-400 text-[#05080F] text-[10px] font-extrabold">
-                  {pendingCashierCount}
-                </span>
-              )}
-            </button>
-
-            <button
-              onClick={() => setActiveTab("kitchen")}
-              className={`relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                activeTab === "kitchen"
-                  ? "bg-white text-[#05080F]"
-                  : "text-slate-300 hover:text-white"
-              }`}
-            >
-              <ChefHat className="w-3.5 h-3.5" />
-              <span>3. Kitchen</span>
-              {kitchenActiveCount > 0 && (
-                <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-sky-400 text-[#05080F] text-[10px] font-extrabold">
-                  {kitchenActiveCount}
-                </span>
-              )}
-            </button>
-
-            <button
-              onClick={() => setActiveTab("admin")}
-              className={`relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                activeTab === "admin"
-                  ? "bg-white text-[#05080F]"
-                  : "text-slate-300 hover:text-white"
-              }`}
-            >
-              <Package className="w-3.5 h-3.5" />
-              <span>4. Admin Stok</span>
-              {lowStockCount > 0 && (
-                <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-rose-400 text-[#05080F] text-[10px] font-extrabold">
-                  {lowStockCount}
-                </span>
-              )}
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Live Notification Toast */}
+    <div className="min-h-screen bg-[#FFFDF9] text-[#522B18] selection:bg-[#FDD9C2]">
+      {/* Live Toast Notification */}
       <AnimatePresence>
         {toast && (
           <motion.div
             initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
-            className="fixed top-20 right-5 z-50 max-w-md px-4 py-3 rounded-2xl bg-[#0D1A2F] border border-sky-300/40 shadow-[0_14px_40px_rgba(0,0,0,0.6)] flex items-center gap-2.5 text-xs sm:text-sm text-sky-100"
+            className="fixed top-5 right-5 z-50 max-w-md px-5 py-3.5 rounded-full bg-[#522B18] text-[#FFFDF9] shadow-[0_14px_40px_rgba(82,43,24,0.35)] flex items-center gap-2.5 text-xs sm:text-sm font-medium"
           >
-            <Sparkles className="w-4 h-4 text-sky-300 shrink-0" />
+            <Sparkles className="w-4 h-4 text-[#F6E47A] shrink-0" />
             <span>{toast}</span>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Live Flow Stepper Banner */}
-      <div className="max-w-[1380px] mx-auto px-4 sm:px-8 pt-6">
-        <div className="rounded-2xl p-4 bg-white/[0.025] border border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs">
-          <div className="flex flex-wrap items-center gap-2 text-slate-300">
-            <span className="px-2.5 py-1 rounded-full bg-sky-400/15 border border-sky-300/30 text-sky-200 font-semibold">
-              Simulasi Real-Time Terhubung
-            </span>
-            <span>
-              Pesan dari <strong>QR Meja</strong> → bayar → notif masuk ke{" "}
-              <strong>Kasir</strong> → teruskan ke <strong>Kitchen</strong> →{" "}
-              <strong>Antar Pesanan</strong> → stok otomatis terpotong di{" "}
-              <strong>Admin</strong>.
-            </span>
-          </div>
-          <span className="text-emerald-300 font-semibold">
-            Omzet Hari Ini: {formatIDR(totalRevenue)}
+      {/* SECTION 1: PROTEIN ICED TEA (JUNO STYLE) WARM PEACH HERO */}
+      <section className="relative min-h-screen w-full bg-[#FDD9C2] text-[#522B18] flex flex-col justify-between px-5 sm:px-10 pt-6 pb-8 overflow-hidden">
+        {/* Top Row: Back to HQ + Giant Chunky Lowercase Bubble Wordmark (juno signature) */}
+        <div className="max-w-[1360px] w-full mx-auto flex items-center justify-between">
+          <Link
+            href="/#work"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#522B18]/10 hover:bg-[#522B18]/15 text-xs font-semibold text-[#522B18] transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>DivergixStudio HQ</span>
+          </Link>
+
+          {/* Chunky lowercase bubble wordmark centered */}
+          <span className="text-[42px] sm:text-[56px] font-black tracking-[-0.06em] leading-none text-[#522B18] select-none">
+            rasa.
           </span>
+
+          <div className="hidden sm:flex items-center gap-2 text-xs font-bold text-[#522B18]/80">
+            <span className="w-2 h-2 rounded-full bg-emerald-600" />
+            <span>UMKM Smart Resto OS</span>
+          </div>
         </div>
-      </div>
 
-      {/* MAIN WORKSPACE BY ROLE */}
-      <main className="max-w-[1380px] mx-auto px-4 sm:px-8 py-8">
-        {/* TAB 1: PELANGGAN QR MEJA */}
-        {activeTab === "pelanggan" && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-            <div className="lg:col-span-8 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="text-[11px] uppercase tracking-[0.2em] text-sky-300">
-                    Self-Order QR Meja
-                  </p>
-                  <h1 className="text-2xl sm:text-3xl font-semibold text-white">
-                    Pilih Menu &amp; Pesan Langsung dari Meja
-                  </h1>
-                </div>
-                <select
-                  value={table}
-                  onChange={(e) => setTable(e.target.value)}
-                  className="px-4 py-2.5 rounded-xl bg-[#0D1729] border border-sky-300/30 text-sm font-semibold text-white"
-                >
-                  {[
-                    "Meja 01",
-                    "Meja 02",
-                    "Meja 03",
-                    "Meja 04",
-                    "Meja 05",
-                    "Meja 06",
-                  ].map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {menu.map((item) => {
-                  const qty = cart[item.id] || 0;
-                  const outOfStock = item.stock <= 0;
-                  return (
-                    <div
-                      key={item.id}
-                      className="rounded-2xl p-5 bg-white/[0.03] border border-white/10 hover:border-sky-300/30 transition-all flex flex-col justify-between gap-4"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between gap-2 mb-2">
-                          <span className="text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/[0.06] text-slate-300">
-                            {item.category}
-                          </span>
-                          <span
-                            className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${
-                              item.stock <= item.minStock
-                                ? "bg-rose-400/15 text-rose-200 border border-rose-300/30"
-                                : "bg-emerald-400/10 text-emerald-200"
-                            }`}
-                          >
-                            Stok: {item.stock}
-                          </span>
-                        </div>
-                        <h3 className="text-base font-semibold text-white">
-                          {item.name}
-                        </h3>
-                        <p className="text-lg font-bold text-sky-300 mt-1">
-                          {formatIDR(item.price)}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center justify-between pt-3 border-t border-white/10">
-                        <span className="text-[11px] text-slate-400">
-                          {item.tag}
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <button
-                            disabled={qty === 0}
-                            onClick={() =>
-                              setCart((c) => ({
-                                ...c,
-                                [item.id]: Math.max(0, (c[item.id] || 0) - 1),
-                              }))
-                            }
-                            className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 flex items-center justify-center cursor-pointer"
-                          >
-                            <Minus className="w-3.5 h-3.5" />
-                          </button>
-                          <span className="w-6 text-center text-sm font-bold">
-                            {qty}
-                          </span>
-                          <button
-                            disabled={outOfStock || qty >= item.stock}
-                            onClick={() =>
-                              setCart((c) => ({
-                                ...c,
-                                [item.id]: (c[item.id] || 0) + 1,
-                              }))
-                            }
-                            className="w-8 h-8 rounded-lg bg-sky-300 hover:bg-sky-200 disabled:opacity-30 text-[#05080F] flex items-center justify-center cursor-pointer"
-                          >
-                            <Plus className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+        {/* Center Hero Split: Left Tilted Product + Thick White Ring + 3 White Stat Badges | Right Condensed Headline */}
+        <div className="max-w-[1240px] w-full mx-auto my-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          {/* Left-Center Focal Product Visual (Exact Juno Ring + Circular Stat Badges + Handwritten Note) */}
+          <div className="lg:col-span-6 relative flex items-center justify-center py-6">
+            {/* Handwritten annotation top-left */}
+            <div className="hidden sm:block absolute -top-2 left-2 sm:left-6 z-20">
+              <p
+                className="text-2xl leading-tight text-[#522B18] -rotate-6"
+                style={{ fontFamily: "var(--font-caveat), cursive" }}
+              >
+                Scan QR.
+                <br />
+                Langsung masak.
+              </p>
+              <svg
+                width="56"
+                height="34"
+                viewBox="0 0 56 34"
+                fill="none"
+                className="ml-6 mt-1 text-[#522B18]"
+              >
+                <path
+                  d="M4 4 C 14 22, 30 28, 48 24 M 41 18 L 50 24 L 42 30"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </div>
 
-            {/* Right: Checkout & Live Order Tracker */}
-            <div className="lg:col-span-4 space-y-5">
-              <div className="rounded-3xl p-6 bg-[#0B1424] border border-white/15 space-y-5">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-semibold text-white flex items-center gap-2">
-                    <Receipt className="w-4 h-4 text-sky-300" />
-                    <span>Keranjang · {table}</span>
-                  </h2>
-                  <span className="text-xs text-slate-400">
-                    {cartItems.reduce((s, i) => s + i.qty, 0)} item
-                  </span>
-                </div>
-
-                {cartItems.length === 0 ? (
-                  <p className="text-sm text-slate-400 py-4 text-center">
-                    Pilih menu di samping untuk mulai memesan.
-                  </p>
-                ) : (
-                  <div className="space-y-2.5 text-sm border-y border-white/10 py-4">
-                    {cartItems.map((i) => (
-                      <div key={i.menuId} className="flex justify-between gap-2">
-                        <span className="text-slate-200">
-                          {i.qty}× {i.name}
-                        </span>
-                        <span className="font-medium text-white shrink-0">
-                          {formatIDR(i.price * i.qty)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                <input
-                  type="text"
-                  placeholder="Catatan dapur (contoh: tidak pedas, kurang es)"
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-slate-500"
+            {/* Thick Crisp White Ring behind focal product */}
+            <div className="relative w-[290px] h-[290px] sm:w-[370px] sm:h-[370px] rounded-full border-[14px] sm:border-[18px] border-white flex items-center justify-center shadow-[0_24px_60px_rgba(82,43,24,0.12)]">
+              {/* Tilted Hero Signature Beverage Card */}
+              <motion.div
+                initial={{ rotate: -10, scale: 0.94, opacity: 0 }}
+                animate={{ rotate: -6, scale: 1, opacity: 1 }}
+                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                className="relative w-[205px] h-[265px] sm:w-[245px] sm:h-[320px] rounded-[32px] overflow-hidden border-[6px] border-white shadow-[0_28px_60px_rgba(82,43,24,0.25)] bg-[#FFFDF9]"
+              >
+                <img
+                  src="/images/resto-drink-matcha.jpg"
+                  alt="Signature UMKM Resto Iced Matcha Oat Latte"
+                  className="w-full h-full object-cover"
                 />
-
-                <div>
-                  <p className="text-[11px] uppercase tracking-wider text-slate-400 mb-2">
-                    Metode Pembayaran
+                <div className="absolute bottom-3 inset-x-3 px-3 py-2 rounded-2xl bg-[#FFFDF9]/92 backdrop-blur-md text-center">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#522B18]/70">
+                    rasa · QR Table #01
                   </p>
-                  <div className="grid grid-cols-3 gap-2">
-                    {(["QRIS", "E-Wallet", "Tunai Kasir"] as const).map((pm) => (
-                      <button
-                        key={pm}
-                        onClick={() => setPaymentMethod(pm)}
-                        className={`py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
-                          paymentMethod === pm
-                            ? "bg-white text-[#05080F] border-white"
-                            : "bg-white/[0.04] text-slate-300 border-white/10"
-                        }`}
-                      >
-                        {pm}
-                      </button>
-                    ))}
-                  </div>
+                  <p className="text-xs font-extrabold text-[#522B18]">
+                    Matcha Oat Latte · Rp 26k
+                  </p>
                 </div>
+              </motion.div>
 
-                <div className="flex items-center justify-between pt-2">
-                  <span className="text-sm text-slate-400">Total Bayar</span>
-                  <span className="text-2xl font-bold text-sky-300">
-                    {formatIDR(cartTotal)}
-                  </span>
-                </div>
-
-                <button
-                  disabled={cartItems.length === 0}
-                  onClick={handleCheckout}
-                  className="btn-metallic w-full py-3.5 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-40 cursor-pointer"
-                >
-                  <CreditCard className="w-4 h-4" />
-                  <span>Bayar &amp; Kirim ke Kasir</span>
-                </button>
-              </div>
-
-              {/* Live Order Status Tracker for Customer */}
-              <div className="rounded-3xl p-5 bg-white/[0.025] border border-white/10 space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-sky-300">
-                  Lacak Status Pesanan Live
-                </p>
-                {orders.slice(0, 3).map((ord) => (
+              {/* 3 Crisp White Circular Stat Badges stacked along left edge of ring */}
+              <div className="absolute -left-5 sm:-left-10 top-1/2 -translate-y-1/2 flex flex-col gap-3 z-20">
+                {[
+                  { big: "QR", sub: "Order Meja" },
+                  { big: "0s", sub: "Notif Kasir" },
+                  { big: "Auto", sub: "Potong Stok" },
+                ].map((badge) => (
                   <div
-                    key={ord.id}
-                    className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-2 text-xs"
+                    key={badge.sub}
+                    className="w-[72px] h-[72px] sm:w-[82px] sm:h-[82px] rounded-full bg-white shadow-[0_10px_28px_rgba(82,43,24,0.14)] flex flex-col items-center justify-center text-center p-1"
                   >
-                    <div>
-                      <p className="font-semibold text-white">
-                        {ord.id} · {ord.table}
-                      </p>
-                      <p className="text-slate-400 mt-0.5">
-                        {formatIDR(ord.total)} · {ord.paymentMethod}
-                      </p>
-                    </div>
-                    <span
-                      className={`px-2.5 py-1 rounded-full border text-[10px] font-semibold ${
-                        STATUS_META[ord.status].badge
-                      }`}
-                    >
-                      {STATUS_META[ord.status].label}
+                    <span className="text-sm sm:text-base font-black text-[#522B18] leading-none">
+                      {badge.big}
+                    </span>
+                    <span className="text-[9px] sm:text-[10px] font-semibold text-[#522B18]/75 leading-tight mt-0.5">
+                      {badge.sub}
                     </span>
                   </div>
                 ))}
               </div>
             </div>
           </div>
-        )}
 
-        {/* TAB 2: KASIR POS & NOTIFIKASI */}
-        {activeTab === "kasir" && (
-          <div className="space-y-6">
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.2em] text-amber-300">
-                Station Kasir · Real-Time Notification
-              </p>
-              <h1 className="text-2xl sm:text-3xl font-semibold text-white">
-                Verifikasi Pembayaran &amp; Teruskan ke Kitchen
-              </h1>
-            </div>
+          {/* Right Column: Condensed Stacked Headline (White + Espresso) + Wavy Underline + Dark Pill CTA */}
+          <div className="lg:col-span-6 space-y-5">
+            <h1
+              className="text-[64px] sm:text-[86px] lg:text-[98px] font-extrabold uppercase leading-[0.88] tracking-[-0.02em]"
+              style={{ fontFamily: "var(--font-condensed), sans-serif" }}
+            >
+              <span className="block text-white drop-shadow-[0_4px_16px_rgba(82,43,24,0.08)]">
+                ORDER
+              </span>
+              <span className="block text-[#522B18]">MEETS</span>
+              <span className="block text-[#522B18]">KITCHEN</span>
+            </h1>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {orders.map((ord) => (
-                <div
-                  key={ord.id}
-                  className={`rounded-2xl p-5 border flex flex-col justify-between gap-4 ${
-                    ord.status === "MENUNGGU_KASIR"
-                      ? "bg-amber-400/[0.06] border-amber-300/40"
-                      : "bg-white/[0.03] border-white/10"
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-sm font-bold text-white">
-                        {ord.id} · {ord.table}
-                      </span>
-                      <span className="text-xs text-slate-400">
-                        {ord.createdAt}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap gap-2 mb-3">
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full border text-[10px] font-semibold ${
-                          STATUS_META[ord.status].badge
-                        }`}
-                      >
-                        {STATUS_META[ord.status].label}
-                      </span>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
-                          ord.paid
-                            ? "bg-emerald-400/15 text-emerald-200"
-                            : "bg-rose-400/15 text-rose-200"
-                        }`}
-                      >
-                        {ord.paid
-                          ? `LUNAS (${ord.paymentMethod})`
-                          : `BELUM BAYAR (${ord.paymentMethod})`}
-                      </span>
-                    </div>
-                    <ul className="space-y-1 text-xs text-slate-300 border-y border-white/10 py-3">
-                      {ord.items.map((it) => (
-                        <li key={it.menuId} className="flex justify-between">
-                          <span>
-                            {it.qty}× {it.name}
-                          </span>
-                          <span>{formatIDR(it.price * it.qty)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <p className="text-xs text-slate-400 mt-2">
-                      Catatan: {ord.customerNote}
-                    </p>
-                  </div>
+            <p className="text-sm sm:text-base leading-relaxed text-[#522B18]/85 max-w-md font-medium">
+              Web App UMKM Resto &amp; Café lengkap: pelanggan pesan langsung
+              dari QR meja, bayar QRIS, notifikasi langsung masuk ke Kasir &amp;
+              Kitchen, lalu stok bahan terpotong otomatis di Admin.
+            </p>
 
-                  <div className="space-y-3">
-                    <div className="flex justify-between text-sm font-bold">
-                      <span>Total</span>
-                      <span className="text-sky-300">
-                        {formatIDR(ord.total)}
-                      </span>
-                    </div>
-                    {ord.status === "MENUNGGU_KASIR" ? (
-                      <button
-                        onClick={() =>
-                          updateOrderStatus(ord.id, "DIPROSES_KITCHEN", true)
-                        }
-                        className="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#05080F] text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer"
-                      >
-                        <ChefHat className="w-4 h-4" />
-                        <span>Konfirmasi Bayar &amp; Kirim ke Kitchen</span>
-                      </button>
-                    ) : (
-                      <div className="text-center text-xs text-emerald-300 font-medium py-2 rounded-xl bg-emerald-400/10">
-                        Sudah diteruskan ke Kitchen ✓
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
+            {/* Hand-drawn wavy white underline stroke (Juno signature) */}
+            <svg
+              width="190"
+              height="14"
+              viewBox="0 0 190 14"
+              fill="none"
+              className="text-white"
+            >
+              <path
+                d="M2 8 Q 22 2, 42 8 T 82 8 T 122 8 T 162 8 T 188 7"
+                stroke="currentColor"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+              />
+            </svg>
+
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <button
+                onClick={() => jumpToStation("pelanggan")}
+                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#522B18] hover:bg-[#3d1f11] text-[#FFFDF9] text-sm font-bold transition-all shadow-[0_12px_30px_rgba(82,43,24,0.28)] cursor-pointer"
+              >
+                <ArrowRight className="w-4 h-4" />
+                <span>Coba Order dari Meja</span>
+              </button>
+              <button
+                onClick={() => jumpToStation("kasir")}
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white/80 hover:bg-white text-[#522B18] text-sm font-bold transition-all cursor-pointer"
+              >
+                <span>Buka Kasir &amp; Kitchen</span>
+              </button>
             </div>
           </div>
-        )}
+        </div>
 
-        {/* TAB 3: KITCHEN DISPLAY SYSTEM (KDS) & ANTAR */}
-        {activeTab === "kitchen" && (
-          <div className="space-y-6">
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.2em] text-sky-300">
-                Kitchen Display System (KDS) &amp; Pengantaran
+        {/* Bottom Floating Nav Bar (Exact Juno Composition) */}
+        <div className="max-w-[1360px] w-full mx-auto flex flex-wrap items-center justify-between gap-4 pt-2">
+          {/* Left: 3 small circular dark-espresso badges */}
+          <div className="hidden md:flex items-center gap-2">
+            {["QR", "POS", "KDS"].map((code) => (
+              <span
+                key={code}
+                className="w-9 h-9 rounded-full bg-[#522B18] text-[#FDD9C2] text-[10px] font-extrabold flex items-center justify-center"
+              >
+                {code}
+              </span>
+            ))}
+          </div>
+
+          {/* Center: Soft peach/tinted pill role links */}
+          <div className="flex flex-wrap items-center gap-2">
+            {(
+              [
+                { id: "pelanggan", label: "1. QR Meja" },
+                { id: "kasir", label: `2. Kasir (${pendingCashierCount})` },
+                { id: "kitchen", label: `3. Kitchen (${kitchenActiveCount})` },
+                { id: "admin", label: "4. Admin Stok" },
+              ] as const
+            ).map((btn) => (
+              <button
+                key={btn.id}
+                onClick={() => jumpToStation(btn.id)}
+                className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                  activeTab === btn.id
+                    ? "bg-[#522B18] text-white"
+                    : "bg-white/55 hover:bg-white/85 text-[#522B18]"
+                }`}
+              >
+                {btn.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Right: Light-fill pill button with circular dark-brown arrow badge on left */}
+          <button
+            onClick={() => jumpToStation("pelanggan")}
+            className="inline-flex items-center gap-2.5 pl-1.5 pr-5 py-1.5 rounded-full bg-[#FFFDF9] hover:bg-white text-[#522B18] text-xs font-extrabold shadow-sm transition-all cursor-pointer"
+          >
+            <span className="w-7 h-7 rounded-full bg-[#522B18] text-white flex items-center justify-center">
+              <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+            <span>Mulai Simulasi</span>
+          </button>
+        </div>
+      </section>
+
+      {/* SECTION 2: WARM CREAM (#FFFDF9) FLAVOR/DISH SHOWCASE + LIVE 4-STATION UMKM POS */}
+      <section className="py-20 px-5 sm:px-10 bg-[#FFFDF9]">
+        <div className="max-w-[1280px] mx-auto">
+          {/* Juno Section 2 Headline Style */}
+          <div className="text-center max-w-2xl mx-auto mb-14 space-y-2">
+            <h2 className="text-4xl sm:text-5xl font-extrabold tracking-[-0.03em] leading-[1.06] text-[#522B18]">
+              Rasa lokal,
+              <br />
+              operasional otomatis.
+            </h2>
+            <p className="text-xl sm:text-2xl font-bold text-[#E89B72]">
+              Menu favoritmu — langsung ke dapur &amp; kasir!
+            </p>
+          </div>
+
+          {/* Signature Trio Strip with Handwritten Annotations */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+            <div className="rounded-[28px] p-5 bg-[#FFF6EE] border border-[#522B18]/10 text-center space-y-3">
+              <div className="h-52 rounded-2xl overflow-hidden bg-white">
+                <img
+                  src="/images/resto-dish-nasgor.jpg"
+                  alt="Nasi Goreng Rempah Signature"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <p
+                className="text-2xl text-[#522B18]"
+                style={{ fontFamily: "var(--font-caveat), cursive" }}
+              >
+                Nasi Goreng Rempah
               </p>
-              <h1 className="text-2xl sm:text-3xl font-semibold text-white">
-                Antrean Masak Dapur &amp; Status Pengantaran Meja
-              </h1>
+              <p className="text-xs text-[#522B18]/70 font-medium">
+                Rp 32.000 · Best Seller Dapur
+              </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {orders
-                .filter((o) => o.status !== "MENUNGGU_KASIR")
-                .map((ord) => (
-                  <div
-                    key={ord.id}
-                    className="rounded-2xl p-5 bg-white/[0.03] border border-white/12 flex flex-col justify-between gap-4"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between mb-3">
-                        <span className="text-lg font-bold text-white">
-                          {ord.table}
+            <div className="rounded-[28px] p-5 bg-[#FDD9C2]/45 border-2 border-[#522B18]/15 text-center space-y-3 md:-translate-y-3 shadow-[0_18px_45px_rgba(82,43,24,0.08)]">
+              <div className="h-52 rounded-2xl overflow-hidden bg-white">
+                <img
+                  src="/images/resto-drink-matcha.jpg"
+                  alt="Matcha Oat Latte Iced"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <p
+                className="text-2xl text-[#522B18]"
+                style={{ fontFamily: "var(--font-caveat), cursive" }}
+              >
+                Matcha Oat Latte
+              </p>
+              <p className="text-xs text-[#522B18]/75 font-semibold">
+                Rp 26.000 · Signature Iced Beverage
+              </p>
+            </div>
+
+            <div className="rounded-[28px] p-5 bg-[#FFF6EE] border border-[#522B18]/10 text-center flex flex-col justify-between space-y-3">
+              <div className="h-52 rounded-2xl bg-[#F6E47A]/45 border border-[#522B18]/10 flex flex-col items-center justify-center p-5 space-y-2">
+                <QrCode className="w-12 h-12 text-[#522B18]" />
+                <p className="text-sm font-extrabold text-[#522B18]">
+                  4 Station Terhubung Live
+                </p>
+                <p className="text-xs text-[#522B18]/75">
+                  QR Meja → Kasir POS → Kitchen KDS → Admin Stok
+                </p>
+              </div>
+              <p
+                className="text-2xl text-[#522B18]"
+                style={{ fontFamily: "var(--font-caveat), cursive" }}
+              >
+                Omzet Real-Time: {formatIDR(totalRevenue)}
+              </p>
+              <p className="text-xs text-[#522B18]/70 font-medium">
+                Stok otomatis berkurang setiap pesanan dibayar
+              </p>
+            </div>
+          </div>
+
+          {/* LIVE INTERACTIVE 4-STATION POS WORKSPACE */}
+          <div
+            id="pos-workspace"
+            className="rounded-[34px] p-6 sm:p-9 bg-[#FFF6EE] border-2 border-[#522B18]/12 shadow-[0_24px_70px_rgba(82,43,24,0.08)] space-y-7"
+          >
+            {/* Workspace Role Switcher Header */}
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#522B18]/12">
+              <div>
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#E08E62]">
+                  Interactive UMKM Resto OS
+                </p>
+                <h3 className="text-2xl font-extrabold text-[#522B18]">
+                  Uji Alur Meja → Kasir → Kitchen → Stok Admin
+                </h3>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {(
+                  [
+                    { id: "pelanggan", label: "1. QR Meja", icon: QrCode, count: 0 },
+                    {
+                      id: "kasir",
+                      label: "2. Kasir POS",
+                      icon: Bell,
+                      count: pendingCashierCount,
+                    },
+                    {
+                      id: "kitchen",
+                      label: "3. Kitchen",
+                      icon: ChefHat,
+                      count: kitchenActiveCount,
+                    },
+                    {
+                      id: "admin",
+                      label: "4. Admin Stok",
+                      icon: Package,
+                      count: lowStockCount,
+                    },
+                  ] as const
+                ).map((t) => {
+                  const Icon = t.icon;
+                  return (
+                    <button
+                      key={t.id}
+                      onClick={() => setActiveTab(t.id)}
+                      className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                        activeTab === t.id
+                          ? "bg-[#522B18] text-white shadow-md"
+                          : "bg-white text-[#522B18] border border-[#522B18]/15 hover:bg-[#FDD9C2]/50"
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{t.label}</span>
+                      {t.count > 0 && (
+                        <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-[#EE535C] text-white text-[10px] font-extrabold">
+                          {t.count}
                         </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* TAB 1: PELANGGAN QR MEJA */}
+            {activeTab === "pelanggan" && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+                <div className="lg:col-span-8 space-y-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <h4 className="text-lg font-extrabold text-[#522B18]">
+                      Pilih Menu dari {table}
+                    </h4>
+                    <select
+                      value={table}
+                      onChange={(e) => setTable(e.target.value)}
+                      className="px-4 py-2 rounded-full bg-white border border-[#522B18]/20 text-xs font-bold text-[#522B18]"
+                    >
+                      {["Meja 01", "Meja 02", "Meja 03", "Meja 04", "Meja 05"].map(
+                        (m) => (
+                          <option key={m} value={m}>
+                            {m}
+                          </option>
+                        )
+                      )}
+                    </select>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {menu.map((item) => {
+                      const qty = cart[item.id] || 0;
+                      const outOfStock = item.stock <= 0;
+                      return (
+                        <div
+                          key={item.id}
+                          className="rounded-2xl p-4 bg-white border border-[#522B18]/10 flex flex-col justify-between gap-3 shadow-sm"
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div>
+                              <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#FDD9C2]/65 text-[#522B18]">
+                                {item.category}
+                              </span>
+                              <h5 className="text-sm font-extrabold text-[#522B18] mt-2">
+                                {item.name}
+                              </h5>
+                              <p className="text-base font-black text-[#522B18] mt-0.5">
+                                {formatIDR(item.price)}
+                              </p>
+                            </div>
+                            <span
+                              className={`text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0 ${
+                                item.stock <= item.minStock
+                                  ? "bg-[#EE535C]/15 text-[#9B1C24]"
+                                  : "bg-emerald-100 text-emerald-900"
+                              }`}
+                            >
+                              Stok: {item.stock}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center justify-between pt-3 border-t border-[#522B18]/10">
+                            <span className="text-[11px] font-medium text-[#522B18]/65">
+                              {item.tag}
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <button
+                                disabled={qty === 0}
+                                onClick={() =>
+                                  setCart((c) => ({
+                                    ...c,
+                                    [item.id]: Math.max(0, (c[item.id] || 0) - 1),
+                                  }))
+                                }
+                                className="w-8 h-8 rounded-full bg-[#FDD9C2]/60 hover:bg-[#FDD9C2] disabled:opacity-30 flex items-center justify-center cursor-pointer"
+                              >
+                                <Minus className="w-3.5 h-3.5" />
+                              </button>
+                              <span className="w-6 text-center text-sm font-extrabold">
+                                {qty}
+                              </span>
+                              <button
+                                disabled={outOfStock || qty >= item.stock}
+                                onClick={() =>
+                                  setCart((c) => ({
+                                    ...c,
+                                    [item.id]: (c[item.id] || 0) + 1,
+                                  }))
+                                }
+                                className="w-8 h-8 rounded-full bg-[#522B18] hover:bg-[#3d1f11] disabled:opacity-30 text-white flex items-center justify-center cursor-pointer"
+                              >
+                                <Plus className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Right Checkout Panel */}
+                <div className="lg:col-span-4 space-y-4">
+                  <div className="rounded-3xl p-6 bg-white border-2 border-[#522B18]/12 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h4 className="text-base font-extrabold flex items-center gap-2">
+                        <Receipt className="w-4 h-4" />
+                        <span>Keranjang · {table}</span>
+                      </h4>
+                      <span className="text-xs font-semibold text-[#522B18]/60">
+                        {cartItems.reduce((s, i) => s + i.qty, 0)} item
+                      </span>
+                    </div>
+
+                    {cartItems.length === 0 ? (
+                      <p className="text-xs text-[#522B18]/60 py-4 text-center">
+                        Tambahkan menu di samping untuk memesan.
+                      </p>
+                    ) : (
+                      <div className="space-y-2 text-xs border-y border-[#522B18]/10 py-3">
+                        {cartItems.map((i) => (
+                          <div key={i.menuId} className="flex justify-between gap-2">
+                            <span className="font-semibold">
+                              {i.qty}× {i.name}
+                            </span>
+                            <span className="font-bold">
+                              {formatIDR(i.price * i.qty)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <input
+                      type="text"
+                      placeholder="Catatan dapur (contoh: kurang es)"
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF6EE] border border-[#522B18]/15 text-xs text-[#522B18] placeholder:text-[#522B18]/45"
+                    />
+
+                    <div className="grid grid-cols-3 gap-2">
+                      {(["QRIS", "E-Wallet", "Tunai Kasir"] as const).map((pm) => (
+                        <button
+                          key={pm}
+                          onClick={() => setPaymentMethod(pm)}
+                          className={`py-2 rounded-full text-[11px] font-bold border transition-all cursor-pointer ${
+                            paymentMethod === pm
+                              ? "bg-[#522B18] text-white border-[#522B18]"
+                              : "bg-[#FFF6EE] text-[#522B18] border-[#522B18]/15"
+                          }`}
+                        >
+                          {pm}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center justify-between pt-1">
+                      <span className="text-xs font-semibold text-[#522B18]/70">
+                        Total Bayar
+                      </span>
+                      <span className="text-xl font-black text-[#522B18]">
+                        {formatIDR(cartTotal)}
+                      </span>
+                    </div>
+
+                    <button
+                      disabled={cartItems.length === 0}
+                      onClick={handleCheckout}
+                      className="w-full py-3.5 rounded-full bg-[#522B18] hover:bg-[#3d1f11] disabled:opacity-40 text-white text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer shadow-md"
+                    >
+                      <CreditCard className="w-4 h-4" />
+                      <span>Bayar &amp; Kirim ke Kasir</span>
+                    </button>
+                  </div>
+
+                  {/* Live Order Status Tracker */}
+                  <div className="rounded-3xl p-5 bg-white border border-[#522B18]/10 space-y-2.5">
+                    <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#E08E62]">
+                      Status Pesanan Live
+                    </p>
+                    {orders.slice(0, 3).map((ord) => (
+                      <div
+                        key={ord.id}
+                        className="p-3 rounded-2xl bg-[#FFF6EE] flex items-center justify-between gap-2 text-xs"
+                      >
+                        <div>
+                          <p className="font-extrabold">
+                            {ord.id} · {ord.table}
+                          </p>
+                          <p className="text-[#522B18]/65">
+                            {formatIDR(ord.total)} · {ord.paymentMethod}
+                          </p>
+                        </div>
                         <span
-                          className={`px-2.5 py-1 rounded-full border text-[10px] font-semibold ${
+                          className={`px-2.5 py-1 rounded-full border text-[10px] font-bold ${
                             STATUS_META[ord.status].badge
                           }`}
                         >
                           {STATUS_META[ord.status].label}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-400 mb-3">
-                        Tiket {ord.id} · Masuk {ord.createdAt}
-                      </p>
-                      <ul className="space-y-2 text-sm text-white border-y border-white/10 py-3">
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 2: KASIR POS */}
+            {activeTab === "kasir" && (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {orders.map((ord) => (
+                  <div
+                    key={ord.id}
+                    className={`rounded-3xl p-5 border-2 flex flex-col justify-between gap-4 ${
+                      ord.status === "MENUNGGU_KASIR"
+                        ? "bg-[#F6E47A]/25 border-[#522B18]"
+                        : "bg-white border-[#522B18]/10"
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-extrabold">
+                          {ord.id} · {ord.table}
+                        </span>
+                        <span className="text-xs text-[#522B18]/60">
+                          {ord.createdAt}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5 mb-3">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full border text-[10px] font-bold ${
+                            STATUS_META[ord.status].badge
+                          }`}
+                        >
+                          {STATUS_META[ord.status].label}
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold">
+                          {ord.paid
+                            ? `LUNAS (${ord.paymentMethod})`
+                            : `TUNAI (${ord.paymentMethod})`}
+                        </span>
+                      </div>
+                      <ul className="space-y-1 text-xs border-y border-[#522B18]/10 py-3">
                         {ord.items.map((it) => (
-                          <li key={it.menuId} className="font-medium">
-                            <span className="text-sky-300 font-bold mr-2">
-                              {it.qty}×
+                          <li key={it.menuId} className="flex justify-between">
+                            <span className="font-semibold">
+                              {it.qty}× {it.name}
                             </span>
-                            {it.name}
+                            <span>{formatIDR(it.price * it.qty)}</span>
                           </li>
                         ))}
                       </ul>
-                      <p className="text-xs text-amber-200/90 mt-3">
-                        Note: {ord.customerNote}
+                      <p className="text-xs text-[#522B18]/70 mt-2">
+                        Catatan: {ord.customerNote}
                       </p>
                     </div>
 
-                    <div>
-                      {ord.status === "DIPROSES_KITCHEN" && (
+                    <div className="space-y-3">
+                      <div className="flex justify-between text-sm font-black">
+                        <span>Total</span>
+                        <span>{formatIDR(ord.total)}</span>
+                      </div>
+                      {ord.status === "MENUNGGU_KASIR" ? (
                         <button
                           onClick={() =>
-                            updateOrderStatus(ord.id, "SIAP_ANTAR")
+                            updateOrderStatus(ord.id, "DIPROSES_KITCHEN", true)
                           }
-                          className="w-full py-3 rounded-xl bg-sky-300 hover:bg-sky-200 text-[#05080F] text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer"
+                          className="w-full py-3 rounded-full bg-[#522B18] hover:bg-[#3d1f11] text-white text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer"
                         >
-                          <CheckCircle2 className="w-4 h-4" />
-                          <span>Selesai Masak · Siap Antar</span>
+                          <ChefHat className="w-4 h-4" />
+                          <span>Konfirmasi Bayar &amp; Kirim ke Kitchen</span>
                         </button>
-                      )}
-                      {ord.status === "SIAP_ANTAR" && (
-                        <button
-                          onClick={() =>
-                            updateOrderStatus(ord.id, "SELESAI_DIANTAR")
-                          }
-                          className="w-full py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-[#05080F] text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                          <Truck className="w-4 h-4" />
-                          <span>Tandai Pesanan Diantar ke Meja</span>
-                        </button>
-                      )}
-                      {ord.status === "SELESAI_DIANTAR" && (
-                        <div className="text-center text-xs text-emerald-300 font-semibold py-2.5 rounded-xl bg-emerald-400/10">
-                          Pesanan Selesai Diantar ✓
+                      ) : (
+                        <div className="text-center text-xs text-emerald-900 font-bold py-2 rounded-full bg-emerald-100">
+                          Sudah Diteruskan ke Kitchen ✓
                         </div>
                       )}
                     </div>
                   </div>
                 ))}
-            </div>
-          </div>
-        )}
+              </div>
+            )}
 
-        {/* TAB 4: ADMIN KONTROL STOK & ANALITIK */}
-        {activeTab === "admin" && (
-          <div className="space-y-7">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="rounded-2xl p-5 bg-white/[0.03] border border-white/10">
-                <p className="text-xs text-slate-400 flex items-center gap-1.5">
-                  <TrendingUp className="w-4 h-4 text-emerald-300" />
-                  Omzet Terverifikasi
-                </p>
-                <p className="text-2xl font-bold text-white mt-1.5">
-                  {formatIDR(totalRevenue)}
-                </p>
-              </div>
-              <div className="rounded-2xl p-5 bg-white/[0.03] border border-white/10">
-                <p className="text-xs text-slate-400">Total Transaksi</p>
-                <p className="text-2xl font-bold text-sky-300 mt-1.5">
-                  {orders.length} Pesanan
-                </p>
-              </div>
-              <div className="rounded-2xl p-5 bg-white/[0.03] border border-white/10">
-                <p className="text-xs text-slate-400 flex items-center gap-1.5">
-                  <AlertTriangle className="w-4 h-4 text-rose-300" />
-                  Alert Stok Menipis
-                </p>
-                <p className="text-2xl font-bold text-rose-300 mt-1.5">
-                  {lowStockCount} Menu
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              {/* Inventory Table */}
-              <div className="lg:col-span-8 rounded-2xl p-6 bg-white/[0.025] border border-white/10 space-y-4">
-                <h2 className="text-lg font-semibold text-white">
-                  Kontrol Stok Bahan &amp; Menu (Otomatis Terpotong)
-                </h2>
-                <div className="space-y-2.5">
-                  {menu.map((item) => {
-                    const isLow = item.stock <= item.minStock;
-                    return (
-                      <div
-                        key={item.id}
-                        className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-white/[0.03] border border-white/10"
-                      >
-                        <div>
-                          <p className="text-sm font-semibold text-white">
-                            {item.name}
-                          </p>
-                          <p className="text-xs text-slate-400">
-                            {item.category} · {formatIDR(item.price)}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-3">
+            {/* TAB 3: KITCHEN DISPLAY & ANTAR */}
+            {activeTab === "kitchen" && (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {orders
+                  .filter((o) => o.status !== "MENUNGGU_KASIR")
+                  .map((ord) => (
+                    <div
+                      key={ord.id}
+                      className="rounded-3xl p-5 bg-white border-2 border-[#522B18]/12 flex flex-col justify-between gap-4"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-lg font-black">{ord.table}</span>
                           <span
-                            className={`px-3 py-1 rounded-full text-xs font-bold ${
-                              isLow
-                                ? "bg-rose-400/15 text-rose-200 border border-rose-300/35"
-                                : "bg-emerald-400/10 text-emerald-200"
+                            className={`px-2.5 py-1 rounded-full border text-[10px] font-bold ${
+                              STATUS_META[ord.status].badge
                             }`}
                           >
-                            Stok: {item.stock} {isLow ? "(Low)" : ""}
+                            {STATUS_META[ord.status].label}
                           </span>
-                          <button
-                            onClick={() => handleRestock(item.id, 10)}
-                            className="px-3 py-1.5 rounded-lg bg-sky-300/15 hover:bg-sky-300/25 border border-sky-300/30 text-xs font-semibold text-sky-200 cursor-pointer"
-                          >
-                            +10 Restock
-                          </button>
                         </div>
+                        <p className="text-xs text-[#522B18]/60 mb-3">
+                          Tiket {ord.id} · Masuk {ord.createdAt}
+                        </p>
+                        <ul className="space-y-1.5 text-sm border-y border-[#522B18]/10 py-3">
+                          {ord.items.map((it) => (
+                            <li key={it.menuId} className="font-bold">
+                              <span className="text-[#EE535C] mr-2">
+                                {it.qty}×
+                              </span>
+                              {it.name}
+                            </li>
+                          ))}
+                        </ul>
+                        <p className="text-xs font-semibold text-[#522B18]/75 mt-2.5">
+                          Note: {ord.customerNote}
+                        </p>
                       </div>
-                    );
-                  })}
+
+                      <div>
+                        {ord.status === "DIPROSES_KITCHEN" && (
+                          <button
+                            onClick={() =>
+                              updateOrderStatus(ord.id, "SIAP_ANTAR")
+                            }
+                            className="w-full py-3 rounded-full bg-[#522B18] text-white text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer"
+                          >
+                            <CheckCircle2 className="w-4 h-4" />
+                            <span>Selesai Masak · Siap Antar</span>
+                          </button>
+                        )}
+                        {ord.status === "SIAP_ANTAR" && (
+                          <button
+                            onClick={() =>
+                              updateOrderStatus(ord.id, "SELESAI_DIANTAR")
+                            }
+                            className="w-full py-3 rounded-full bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer"
+                          >
+                            <Truck className="w-4 h-4" />
+                            <span>Tandai Pesanan Diantar ke Meja</span>
+                          </button>
+                        )}
+                        {ord.status === "SELESAI_DIANTAR" && (
+                          <div className="text-center text-xs text-emerald-900 font-bold py-2.5 rounded-full bg-emerald-100">
+                            Pesanan Diantar ke Meja ✓
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            )}
+
+            {/* TAB 4: ADMIN KONTROL STOK */}
+            {activeTab === "admin" && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="rounded-2xl p-5 bg-white border border-[#522B18]/10">
+                    <p className="text-xs font-bold text-[#522B18]/65 flex items-center gap-1.5">
+                      <TrendingUp className="w-4 h-4 text-emerald-700" />
+                      Omzet Terverifikasi
+                    </p>
+                    <p className="text-2xl font-black mt-1">
+                      {formatIDR(totalRevenue)}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl p-5 bg-white border border-[#522B18]/10">
+                    <p className="text-xs font-bold text-[#522B18]/65">
+                      Total Pesanan
+                    </p>
+                    <p className="text-2xl font-black mt-1">
+                      {orders.length} Transaksi
+                    </p>
+                  </div>
+                  <div className="rounded-2xl p-5 bg-white border border-[#522B18]/10">
+                    <p className="text-xs font-bold text-[#9B1C24] flex items-center gap-1.5">
+                      <AlertTriangle className="w-4 h-4" />
+                      Alert Stok Menipis
+                    </p>
+                    <p className="text-2xl font-black text-[#9B1C24] mt-1">
+                      {lowStockCount} Menu
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                  <div className="lg:col-span-8 rounded-3xl p-5 bg-white border border-[#522B18]/10 space-y-3">
+                    <h4 className="text-base font-extrabold">
+                      Kontrol Stok Bahan &amp; Menu (Auto-Sync)
+                    </h4>
+                    {menu.map((item) => {
+                      const isLow = item.stock <= item.minStock;
+                      return (
+                        <div
+                          key={item.id}
+                          className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#FFF6EE]"
+                        >
+                          <div>
+                            <p className="text-sm font-extrabold">{item.name}</p>
+                            <p className="text-xs text-[#522B18]/65">
+                              {item.category} · {formatIDR(item.price)}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2.5">
+                            <span
+                              className={`px-3 py-1 rounded-full text-xs font-bold ${
+                                isLow
+                                  ? "bg-[#EE535C]/15 text-[#9B1C24]"
+                                  : "bg-emerald-100 text-emerald-900"
+                              }`}
+                            >
+                              Stok: {item.stock} {isLow ? "(Low)" : ""}
+                            </span>
+                            <button
+                              onClick={() => handleRestock(item.id, 10)}
+                              className="px-3.5 py-1.5 rounded-full bg-[#522B18] text-white text-xs font-bold cursor-pointer"
+                            >
+                              +10 Restock
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <form
+                    onSubmit={handleAddMenu}
+                    className="lg:col-span-4 rounded-3xl p-6 bg-white border-2 border-[#522B18]/12 space-y-4"
+                  >
+                    <h4 className="text-base font-extrabold">
+                      Tambah Menu Baru ke QR Meja
+                    </h4>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Nama menu (misal: Es Teh Tarik)"
+                      value={newMenuName}
+                      onChange={(e) => setNewMenuName(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#FFF6EE] border border-[#522B18]/15 text-xs font-medium"
+                    />
+                    <input
+                      type="number"
+                      required
+                      placeholder="Harga (IDR)"
+                      value={newMenuPrice}
+                      onChange={(e) => setNewMenuPrice(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#FFF6EE] border border-[#522B18]/15 text-xs font-medium"
+                    />
+                    <button
+                      type="submit"
+                      className="w-full py-3 rounded-full bg-[#522B18] text-white text-xs font-extrabold cursor-pointer"
+                    >
+                      + Tambahkan Menu
+                    </button>
+                  </form>
                 </div>
               </div>
-
-              {/* Add Menu Form */}
-              <form
-                onSubmit={handleAddMenu}
-                className="lg:col-span-4 rounded-2xl p-6 bg-[#0B1424] border border-white/15 space-y-4"
-              >
-                <h3 className="text-base font-semibold text-white">
-                  Tambah Menu Baru ke QR Meja
-                </h3>
-                <input
-                  type="text"
-                  required
-                  placeholder="Nama menu (misal: Es Teh Tarik)"
-                  value={newMenuName}
-                  onChange={(e) => setNewMenuName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.05] border border-white/10 text-sm text-white"
-                />
-                <input
-                  type="number"
-                  required
-                  placeholder="Harga (IDR)"
-                  value={newMenuPrice}
-                  onChange={(e) => setNewMenuPrice(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.05] border border-white/10 text-sm text-white"
-                />
-                <button
-                  type="submit"
-                  className="btn-metallic w-full py-3 rounded-xl text-xs font-bold cursor-pointer"
-                >
-                  + Tambahkan Menu
-                </button>
-              </form>
-            </div>
+            )}
           </div>
-        )}
-      </main>
+
+          <div className="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-semibold text-[#522B18]/65">
+            <p>rasa. UMKM Smart Resto OS · Demo Web App by DivergixStudio</p>
+            <Link href="/#work" className="text-[#522B18] underline">
+              ← Kembali ke DivergixStudio HQ
+            </Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
