@@ -2,25 +2,59 @@
 
 import React, { useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Play, ArrowUpRight, Sparkles, X } from "lucide-react";
+import {
+  Play,
+  ArrowUpRight,
+  Sparkles,
+  X,
+  Bot,
+  Wand2,
+  Share2,
+  Palette,
+  Activity,
+} from "lucide-react";
 import { HeroAtmosphere } from "./HeroAtmosphere";
 import { DivergixMark } from "./DivergixLogo";
 
+const LIVE_AGENTS = [
+  {
+    name: "Content Creator Agent",
+    status: "Generating 12 Reels & Scripts",
+    metric: "Auto-Script · Video · Hooks",
+    icon: Wand2,
+    progress: 92,
+  },
+  {
+    name: "Social Media Marketing AI",
+    status: "Scheduling IG · TikTok · X · LinkedIn",
+    metric: "+340% Organic Reach",
+    icon: Share2,
+    progress: 86,
+  },
+  {
+    name: "Auto-Branding Engine",
+    status: "Synthesizing Visual Kit & Copy",
+    metric: "100% Brand Consistent",
+    icon: Palette,
+    progress: 96,
+  },
+];
+
 export function HeroSection() {
-  const cardRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const [mouse, setMouse] = useState({ x: 50, y: 30, active: false });
   const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
   const [processOpen, setProcessOpen] = useState(false);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = cardRef.current?.getBoundingClientRect();
+    const rect = panelRef.current?.getBoundingClientRect();
     if (!rect) return;
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
     setMouse({ x, y, active: true });
     setTilt({
-      rotateX: ((y - 50) / 50) * -8,
-      rotateY: ((x - 50) / 50) * 10,
+      rotateX: ((y - 50) / 50) * -5,
+      rotateY: ((x - 50) / 50) * 6,
     });
   };
 
@@ -36,27 +70,27 @@ export function HeroSection() {
     >
       <HeroAtmosphere />
 
-      {/* Centerpiece: Upright Translucent Crystal/Glass Monolith Card */}
+      {/* Centerpiece: Floating Translucent Glass Web App & Agentic AI Command Showcase */}
       <div className="relative z-10 flex-1 flex items-center justify-center py-4 sm:py-6">
         <motion.div
           initial={{ opacity: 0, y: 26, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-          className="relative [perspective:1200px]"
+          className="relative w-full max-w-[760px] [perspective:1400px]"
         >
-          {/* Ambient ice-blue aura behind monolith */}
+          {/* Ambient ice-blue aura behind Web App showcase */}
           <div
-            className="absolute -inset-10 rounded-[40px] blur-3xl transition-opacity duration-500 pointer-events-none"
+            className="absolute -inset-8 rounded-[36px] blur-3xl transition-opacity duration-500 pointer-events-none"
             style={{
-              opacity: mouse.active ? 0.72 : 0.42,
+              opacity: mouse.active ? 0.65 : 0.38,
               background:
-                "radial-gradient(circle at 50% 45%, rgba(125,211,252,0.34), rgba(56,118,184,0.12) 55%, transparent 75%)",
+                "radial-gradient(ellipse at 50% 45%, rgba(125,211,252,0.3), rgba(56,118,184,0.12) 55%, transparent 75%)",
             }}
           />
 
-          {/* Interactive Crystal Card */}
+          {/* Interactive Refractive Glass Web App Window */}
           <motion.div
-            ref={cardRef}
+            ref={panelRef}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
             animate={{
@@ -64,112 +98,168 @@ export function HeroSection() {
               rotateY: tilt.rotateY,
             }}
             transition={{ type: "spring", stiffness: 220, damping: 24 }}
-            className="relative w-[225px] sm:w-[255px] h-[340px] sm:h-[380px] rounded-[24px] overflow-hidden cursor-pointer select-none"
+            className="relative w-full rounded-[24px] overflow-hidden cursor-default select-none"
             style={{
               background:
-                "linear-gradient(155deg, rgba(255,255,255,0.14) 0%, rgba(125,211,252,0.06) 28%, rgba(11,20,36,0.34) 68%, rgba(4,6,10,0.58) 100%)",
-              backdropFilter: "blur(12px)",
-              WebkitBackdropFilter: "blur(12px)",
+                "linear-gradient(155deg, rgba(255,255,255,0.11) 0%, rgba(125,211,252,0.05) 26%, rgba(10,17,30,0.62) 64%, rgba(4,6,10,0.82) 100%)",
+              backdropFilter: "blur(18px)",
+              WebkitBackdropFilter: "blur(18px)",
               boxShadow:
-                "inset 0 0 0 1px rgba(224,242,254,0.32), inset 0 1px 24px rgba(255,255,255,0.16), 0 30px 90px rgba(0,0,0,0.65), 0 0 42px rgba(125,211,252,0.18)",
+                "inset 0 0 0 1px rgba(224,242,254,0.24), inset 0 1px 22px rgba(255,255,255,0.12), 0 32px 95px rgba(0,0,0,0.72), 0 0 42px rgba(125,211,252,0.16)",
             }}
           >
             {/* Cursor-reactive luminous ice-blue rim light */}
             <div
               className="absolute inset-0 pointer-events-none transition-opacity duration-300"
               style={{
-                opacity: mouse.active ? 1 : 0.55,
-                background: `radial-gradient(240px circle at ${mouse.x}% ${mouse.y}%, rgba(224, 242, 254, 0.42), rgba(125, 211, 252, 0.14) 42%, transparent 72%)`,
+                opacity: mouse.active ? 1 : 0.45,
+                background: `radial-gradient(320px circle at ${mouse.x}% ${mouse.y}%, rgba(224, 242, 254, 0.22), rgba(125, 211, 252, 0.08) 45%, transparent 74%)`,
               }}
             />
 
-            {/* Illuminated crystalline left & top edge sheen */}
-            <div
-              className="absolute inset-0 rounded-[24px] pointer-events-none"
-              style={{
-                boxShadow:
-                  "inset 2px 0 14px rgba(224,242,254,0.45), inset 0 2px 10px rgba(255,255,255,0.35), inset -1px -1px 12px rgba(125,211,252,0.15)",
-              }}
-            />
-
-            {/* Subtle internal geometric refraction lines */}
-            <svg
-              viewBox="0 0 270 420"
-              className="absolute inset-0 w-full h-full opacity-25 pointer-events-none"
-              fill="none"
-            >
-              <line x1="0" y1="140" x2="270" y2="80" stroke="#E0F2FE" strokeWidth="0.6" strokeOpacity="0.4" />
-              <line x1="0" y1="310" x2="270" y2="250" stroke="#7DD3FC" strokeWidth="0.6" strokeOpacity="0.35" />
-              <circle cx="135" cy="210" r="90" stroke="#BAE6FD" strokeWidth="0.5" strokeOpacity="0.22" />
-            </svg>
-
-            {/* Top-Center Brushed Metallic Silver AI Chip */}
-            <div className="absolute top-8 left-1/2 -translate-x-1/2 w-11 h-9 rounded-lg border border-white/40 bg-gradient-to-br from-slate-100 via-slate-300 to-slate-500 shadow-[0_2px_12px_rgba(0,0,0,0.35)] flex items-center justify-center overflow-hidden">
-              <div className="w-full h-full grid grid-cols-3 grid-rows-3 opacity-55">
-                <div className="border-r border-b border-slate-700/60" />
-                <div className="border-r border-b border-slate-700/60" />
-                <div className="border-b border-slate-700/60" />
-                <div className="border-r border-b border-slate-700/60" />
-                <div className="border-r border-b border-slate-700/60 bg-slate-200/70" />
-                <div className="border-b border-slate-700/60" />
-                <div className="border-r border-slate-700/60" />
-                <div className="border-r border-slate-700/60" />
-                <div />
+            {/* Top Web App Window Chrome */}
+            <div className="relative z-10 flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-white/[0.02]">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-white/25" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-sky-300/70 shadow-[0_0_8px_#7dd3fc]" />
+                </div>
+                <div className="h-3.5 w-px bg-white/15" />
+                <div className="flex items-center gap-2">
+                  <DivergixMark className="w-4 h-4" />
+                  <span className="text-[11px] font-medium tracking-[0.18em] text-slate-200 uppercase">
+                    DIVERGIX AI OS · WORKSPACE
+                  </span>
+                </div>
+              </div>
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-sky-400/10 border border-sky-300/25 text-[10px] tracking-[0.16em] text-sky-200 uppercase">
+                <Activity className="w-3 h-3 text-sky-300" />
+                <span>3 Agents Active</span>
               </div>
             </div>
 
-            {/* Vertical DIVERGIXSTUDIO Branding (Top-Left, Financial Suite signature) */}
-            <div className="absolute top-9 left-5 origin-top-left">
-              <span
-                className="block text-[11px] font-semibold tracking-[0.3em] text-white/90 uppercase"
-                style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
-              >
-                DIVERGIXSTUDIO
-              </span>
-            </div>
+            {/* Inner Web App Content Grid */}
+            <div className="relative z-10 p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-4">
+              {/* Left Column: Live Autonomous Agent Pipelines */}
+              <div className="md:col-span-7 space-y-2.5">
+                <p className="text-[10px] tracking-[0.22em] text-slate-400 uppercase mb-1">
+                  Autonomous Marketing &amp; Content Pipelines
+                </p>
+                {LIVE_AGENTS.map((agent) => {
+                  const Icon = agent.icon;
+                  return (
+                    <div
+                      key={agent.name}
+                      className="rounded-2xl p-3.5 bg-white/[0.035] border border-white/10 hover:border-sky-300/35 transition-colors"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 rounded-xl bg-sky-400/10 border border-sky-300/20 flex items-center justify-center shrink-0">
+                            <Icon className="w-4 h-4 text-sky-300" />
+                          </div>
+                          <div>
+                            <p className="text-[13px] font-medium text-white leading-tight">
+                              {agent.name}
+                            </p>
+                            <p className="text-[11px] text-slate-400 mt-0.5">
+                              {agent.status}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="text-[10px] font-mono text-sky-200/90 whitespace-nowrap">
+                          {agent.progress}%
+                        </span>
+                      </div>
+                      <div className="mt-2.5 flex items-center justify-between gap-3">
+                        <div className="flex-1 h-1 rounded-full bg-white/10 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-sky-400 to-sky-100"
+                            style={{ width: `${agent.progress}%` }}
+                          />
+                        </div>
+                        <span className="text-[10px] text-slate-400">
+                          {agent.metric}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
 
-            {/* Center subtle prism emblem */}
-            <div className="absolute inset-0 flex items-center justify-center opacity-45">
-              <DivergixMark className="w-14 h-14 drop-shadow-[0_0_24px_rgba(125,211,252,0.5)]" />
-            </div>
+              {/* Right Column: Live Auto-Content & Brand Output Preview */}
+              <div className="md:col-span-5 rounded-2xl p-4 bg-[#050912]/75 border border-white/10 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.2em] text-sky-300 uppercase">
+                      <Bot className="w-3.5 h-3.5" />
+                      <span>Auto-Brand Output</span>
+                    </span>
+                    <span className="text-[10px] text-emerald-300/90 font-mono">
+                      ● LIVE
+                    </span>
+                  </div>
 
-            {/* Bottom-Left Vertical Studio Tier Tag */}
-            <div className="absolute bottom-7 left-5">
-              <span
-                className="block text-[10px] font-medium tracking-[0.26em] text-sky-200/80 uppercase"
-                style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
-              >
-                WEB · AI · HQ
-              </span>
-            </div>
+                  {/* Mini Content & Branding Preview Card */}
+                  <div className="rounded-xl p-3.5 bg-gradient-to-br from-white/[0.06] to-white/[0.01] border border-white/10 space-y-2.5">
+                    <div className="flex items-center justify-between text-[10px] text-slate-400">
+                      <span>CAMPAIGN #042</span>
+                      <span className="text-sky-200">IG · TIKTOK · X</span>
+                    </div>
+                    <p className="text-xs font-medium text-white leading-snug">
+                      &ldquo;Launch 30 days of branded video hooks, carousels,
+                      &amp; landing pages—generated automatically.&rdquo;
+                    </p>
+                    <div className="flex items-center gap-1.5 pt-1">
+                      <span className="w-4 h-4 rounded-full bg-[#04060A] border border-white/30" />
+                      <span className="w-4 h-4 rounded-full bg-[#0B1424] border border-white/25" />
+                      <span className="w-4 h-4 rounded-full bg-sky-300" />
+                      <span className="w-4 h-4 rounded-full bg-slate-200" />
+                      <span className="ml-auto text-[10px] text-slate-400">
+                        Brand Tokens Synced
+                      </span>
+                    </div>
+                  </div>
+                </div>
 
-            {/* Bottom-Right Subtle Edition Serial */}
-            <div className="absolute bottom-7 right-5 text-right">
-              <p className="text-[9px] tracking-[0.24em] text-slate-300/70 uppercase">
-                EDITION 2026
-              </p>
+                {/* Live Telemetry Footer inside App Window */}
+                <div className="mt-4 pt-3 border-t border-white/10 grid grid-cols-2 gap-2">
+                  <div className="rounded-xl p-2.5 bg-white/[0.03] border border-white/[0.06]">
+                    <p className="text-[10px] text-slate-400">Assets / Week</p>
+                    <p className="text-sm font-semibold text-white mt-0.5">
+                      120+ Auto
+                    </p>
+                  </div>
+                  <div className="rounded-xl p-2.5 bg-white/[0.03] border border-white/[0.06]">
+                    <p className="text-[10px] text-slate-400">Deploy Target</p>
+                    <p className="text-sm font-semibold text-sky-200 mt-0.5">
+                      Web + Social
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
           </motion.div>
         </motion.div>
       </div>
 
       {/* Bottom Editorial Grid (Financial Suite exact composition) */}
-      <div className="relative z-10 max-w-[1400px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pt-4">
+      <div className="relative z-10 max-w-[1400px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pt-2">
         {/* Bottom-Left Content Stack */}
         <motion.div
           initial={{ opacity: 0, y: 22 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, delay: 0.15 }}
-          className="lg:col-span-7 space-y-6"
+          className="lg:col-span-7 space-y-5"
         >
           {/* Eyebrow */}
           <div className="inline-flex items-center gap-2.5 text-[13px] font-medium text-slate-300">
             <span className="w-2 h-2 rounded-full bg-white shadow-[0_0_10px_#ffffff,0_0_18px_#7dd3fc]" />
-            <span>Flagship Web App Studio &amp; AI Agency · 2026</span>
+            <span>Web App Studio &amp; Agentic AI Agency · 2026</span>
           </div>
 
           {/* 2-line Display H1 */}
-          <h1 className="text-[40px] sm:text-[58px] lg:text-[68px] font-normal tracking-[-0.035em] leading-[1.03] text-white">
+          <h1 className="text-[38px] sm:text-[54px] lg:text-[64px] font-normal tracking-[-0.035em] leading-[1.03] text-white">
             One Studio, Zero
             <br />
             Limits. Built With AI.
@@ -181,7 +271,7 @@ export function HeroSection() {
               href="#capabilities"
               className="btn-metallic inline-flex items-center gap-2 px-6 py-3 rounded-full text-[14px] font-semibold tracking-tight"
             >
-              <span>See Capabilities</span>
+              <span>Explore AI Agents</span>
               <ArrowUpRight className="w-4 h-4" />
             </a>
             <button
@@ -189,7 +279,7 @@ export function HeroSection() {
               className="glass-pill inline-flex items-center gap-2.5 px-6 py-3 rounded-full text-[14px] font-medium text-white hover:border-white/25 transition-all cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 fill-white text-white" />
-              <span>How We Build</span>
+              <span>How We Automate</span>
             </button>
           </div>
         </motion.div>
@@ -202,15 +292,14 @@ export function HeroSection() {
           className="lg:col-span-5 lg:pl-8"
         >
           <p className="text-[14px] sm:text-[15px] leading-[1.65] text-slate-400 max-w-md lg:ml-auto">
-            DivergixStudio is a next-generation design studio and AI agency built
-            for founders who move fast. We craft bespoke web applications,
-            autonomous AI agents, and dark-luxury digital products engineered to
-            dominate globally.
+            DivergixStudio engineers custom web applications and autonomous
+            agentic AI workflows—from automated content creator pipelines and
+            social media marketing engines to self-running brand systems.
           </p>
         </motion.div>
       </div>
 
-      {/* Interactive "How We Build" Process Modal */}
+      {/* Interactive "How We Automate" Process Modal */}
       {processOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
@@ -225,7 +314,7 @@ export function HeroSection() {
             <div className="flex items-center justify-between mb-6">
               <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-sky-300">
                 <Sparkles className="w-4 h-4" />
-                <span>DivergixStudio Architecture</span>
+                <span>DivergixStudio Agentic Pipeline</span>
               </div>
               <button
                 onClick={() => setProcessOpen(false)}
@@ -235,25 +324,34 @@ export function HeroSection() {
               </button>
             </div>
             <h3 className="text-2xl font-medium tracking-tight text-white mb-4">
-              From Vision to Autonomous Production in Weeks.
+              Custom Web Apps &amp; Self-Running AI Workflows.
             </h3>
             <div className="space-y-4 text-sm text-slate-300">
               <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10">
-                <p className="font-semibold text-white mb-1">01 · Brand &amp; Spatial UI Systems</p>
+                <p className="font-semibold text-white mb-1">
+                  01 · Agentic Content Creator &amp; Branding
+                </p>
                 <p className="text-slate-400">
-                  Editorial interfaces, micro-interactions, and high-converting design tokens tailored for flagship launches.
+                  AI agents that monitor trends, write on-brand scripts, generate
+                  visuals/videos, and maintain cohesive brand identity automatically.
                 </p>
               </div>
               <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10">
-                <p className="font-semibold text-white mb-1">02 · Full-Stack Web App Engineering</p>
+                <p className="font-semibold text-white mb-1">
+                  02 · Autonomous Social Media Marketing
+                </p>
                 <p className="text-slate-400">
-                  Next.js, TypeScript, real-time dashboards, and cloud-native infrastructure deployed globally on edge networks.
+                  End-to-end multi-channel publishing, format adaptation for
+                  Instagram, TikTok, LinkedIn &amp; X, plus automated engagement analytics.
                 </p>
               </div>
               <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10">
-                <p className="font-semibold text-white mb-1">03 · Autonomous AI Workflows &amp; Agents</p>
+                <p className="font-semibold text-white mb-1">
+                  03 · Flagship Web App &amp; SaaS Engineering
+                </p>
                 <p className="text-slate-400">
-                  Custom LLM pipelines, RAG knowledge systems, and multi-agent automations integrated directly into your product.
+                  Custom Next.js web apps, interactive dashboards, and client
+                  portals connecting your AI agents into one command HQ.
                 </p>
               </div>
             </div>

@@ -2,37 +2,97 @@
 
 import React, { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Minus, Cpu, Layers, Globe, ArrowUpRight } from "lucide-react";
-import { DivergixMark } from "./DivergixLogo";
+import {
+  Plus,
+  Minus,
+  Wand2,
+  Share2,
+  Palette,
+  AppWindow,
+  ArrowUpRight,
+  CheckCircle2,
+  Sparkles,
+} from "lucide-react";
 
-const CAPABILITIES = [
+const AGENT_WORKFLOWS = [
   {
-    icon: Globe,
-    title: "Web App Engineering",
-    desc: "Flagship Next.js, SaaS platforms, real-time dashboards, and high-throughput APIs engineered with sub-second edge performance.",
-    tag: "NEXT.JS · EDGE · TYPESCRIPT",
+    id: "content-creator",
+    label: "Content Creator AI",
+    icon: Wand2,
+    badge: "AGENTIC PIPELINE · 01",
+    title: "Autonomous Content Creator Engine",
+    summary:
+      "Researches viral hooks, writes scripts, generates visuals & short-form video cuts, and queues ready-to-publish content daily.",
+    steps: [
+      { stage: "01 · Signal", detail: "Scrapes niche trends & competitor hooks" },
+      { stage: "02 · Script", detail: "Generates brand-voiced scripts & captions" },
+      { stage: "03 · Render", detail: "Produces thumbnails, carousels & video scenes" },
+      { stage: "04 · Publish", detail: "Auto-schedules across Reels, Shorts & TikTok" },
+    ],
+    output: "30+ branded posts & short videos / week with zero manual editing",
   },
   {
-    icon: Cpu,
-    title: "AI Agency & Autonomous Systems",
-    desc: "Production multi-agent workflows, custom LLM integrations, voice/vision pipelines, and intelligent enterprise automation.",
-    tag: "AI AGENTS · RAG · WORKFLOWS",
+    id: "social-marketing",
+    label: "Social Media Marketing",
+    icon: Share2,
+    badge: "AGENTIC PIPELINE · 02",
+    title: "Self-Running Social Media Growth Agent",
+    summary:
+      "Turns one product brief into multi-platform campaigns, adapts copy for every channel, and optimizes posting windows in real time.",
+    steps: [
+      { stage: "01 · Strategy", detail: "Builds weekly campaign calendar & angles" },
+      { stage: "02 · Adapt", detail: "Formats threads, carousels & ad variations" },
+      { stage: "03 · Engage", detail: "Triages DMs, leads & comment replies" },
+      { stage: "04 · Optimize", detail: "Feeds CTR & reach metrics into next sprint" },
+    ],
+    output: "4× faster campaign velocity across IG, TikTok, LinkedIn & X",
   },
   {
-    icon: Layers,
-    title: "Luxury Design Systems",
-    desc: "Editorial brand identities, interactive motion choreography, and scalable component libraries crafted for category leaders.",
-    tag: "DESIGN OPS · MOTION · 3D UI",
+    id: "auto-branding",
+    label: "Auto-Branding Studio",
+    icon: Palette,
+    badge: "AGENTIC PIPELINE · 03",
+    title: "Automated Brand Identity & Asset System",
+    summary:
+      "Locks your typography, color palette, and tone of voice into an AI brand guard so every post, deck, and web page looks unmistakably yours.",
+    steps: [
+      { stage: "01 · Brand DNA", detail: "Encodes visual tokens, logo rules & voice" },
+      { stage: "02 · Templates", detail: "Generates dynamic campaign layouts & ads" },
+      { stage: "03 · QA Guard", detail: "Verifies contrast, spacing & tone consistency" },
+      { stage: "04 · Export", detail: "Syncs brand kit directly to Web App & Social" },
+    ],
+    output: "100% consistent luxury brand visuals across every touchpoint",
+  },
+  {
+    id: "web-app",
+    label: "Custom Web Apps",
+    icon: AppWindow,
+    badge: "WEB APP STUDIO · 04",
+    title: "Flagship Next.js Web Apps & AI Portals",
+    summary:
+      "Bespoke SaaS dashboards, internal AI control rooms, and high-converting digital headquarters engineered for sub-second speed.",
+    steps: [
+      { stage: "01 · UX Spec", detail: "Interactive architecture & dark-luxury UI" },
+      { stage: "02 · Frontend", detail: "Next.js, TypeScript & Framer Motion" },
+      { stage: "03 · AI Core", detail: "Connects LLM agents, webhooks & databases" },
+      { stage: "04 · Edge", detail: "Global Vercel deployment with live telemetry" },
+    ],
+    output: "Production web apps shipped in weeks with full AI integration",
   },
 ];
 
 export function CapabilitiesSection() {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [cursor, setCursor] = useState({ x: 68, y: 36, active: false });
-  const [showSpecs, setShowSpecs] = useState(false);
+  const showcaseRef = useRef<HTMLDivElement>(null);
+  const [cursor, setCursor] = useState({ x: 65, y: 38, active: false });
+  const [activeId, setActiveId] = useState(AGENT_WORKFLOWS[0].id);
+  const [showAllSpecs, setShowAllSpecs] = useState(false);
+
+  const activeWorkflow =
+    AGENT_WORKFLOWS.find((w) => w.id === activeId) ?? AGENT_WORKFLOWS[0];
+  const ActiveIcon = activeWorkflow.icon;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = cardRef.current?.getBoundingClientRect();
+    const rect = showcaseRef.current?.getBoundingClientRect();
     if (!rect) return;
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
@@ -49,227 +109,212 @@ export function CapabilitiesSection() {
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "radial-gradient(ellipse 65% 50% at 50% 50%, rgba(15, 29, 52, 0.55) 0%, rgba(4, 6, 10, 0.96) 72%, #04060A 100%)",
+            "radial-gradient(ellipse 68% 52% at 50% 50%, rgba(15, 29, 52, 0.55) 0%, rgba(4, 6, 10, 0.96) 72%, #04060A 100%)",
         }}
       />
 
-      {/* Oversized Edge-to-Edge Ultra-Low-Opacity DIVERGIXSTUDIO Watermark (Financial Suite signature) */}
+      {/* Oversized Edge-to-Edge Ultra-Low-Opacity DIVERGIXSTUDIO Watermark */}
       <div
         aria-hidden="true"
         className="absolute inset-0 flex items-center justify-center overflow-hidden pointer-events-none select-none"
       >
-        <span className="text-[14vw] font-bold tracking-[-0.04em] uppercase text-white/[0.032] whitespace-nowrap leading-none">
+        <span className="text-[14vw] font-bold tracking-[-0.04em] uppercase text-white/[0.03] whitespace-nowrap leading-none">
           DIVERGIXSTUDIO
         </span>
       </div>
 
-      {/* Top Row: Upper-Left Diagonal Headline + Top-Right "+ More" Utility Pill */}
+      {/* Top Row: Upper-Left Diagonal Headline + Top-Right "+ All Modules" Pill */}
       <div className="relative z-10 max-w-[1400px] w-full mx-auto flex items-start justify-between gap-4">
         <motion.h2
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.7 }}
-          className="text-[38px] sm:text-[54px] lg:text-[66px] font-normal tracking-[-0.035em] leading-[1.04] text-white"
+          className="text-[36px] sm:text-[52px] lg:text-[64px] font-normal tracking-[-0.035em] leading-[1.04] text-white"
         >
-          Engineered Fast
+          Autonomous Studio
         </motion.h2>
 
         <button
-          onClick={() => setShowSpecs((v) => !v)}
+          onClick={() => setShowAllSpecs((v) => !v)}
           className="glass-pill inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium text-slate-200 hover:text-white hover:border-sky-300/35 transition-all cursor-pointer shrink-0"
         >
-          {showSpecs ? (
+          {showAllSpecs ? (
             <Minus className="w-3.5 h-3.5 text-sky-300" />
           ) : (
             <Plus className="w-3.5 h-3.5 text-sky-300" />
           )}
-          <span>{showSpecs ? "Hide Specs" : "More"}</span>
+          <span>{showAllSpecs ? "Close Overview" : "All Modules"}</span>
         </button>
       </div>
 
-      {/* Centerpiece: Tilted Horizontal Matte Dark-Navy Metal Studio Card with Cursor-Reactive Cyan Wireframe */}
-      <div className="relative z-10 my-14 sm:my-16 flex flex-col items-center justify-center">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.94, rotate: -18 }}
-          whileInView={{ opacity: 1, scale: 1, rotate: -14 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-          className="relative"
+      {/* Centerpiece: Interactive Agentic AI Automation & Web App Showcase */}
+      <div className="relative z-10 max-w-[1040px] w-full mx-auto my-12 sm:my-14">
+        {/* Interactive Selector Pills */}
+        <div className="flex flex-wrap items-center justify-center gap-2 mb-6">
+          {AGENT_WORKFLOWS.map((wf) => {
+            const Icon = wf.icon;
+            const isActive = wf.id === activeId;
+            return (
+              <button
+                key={wf.id}
+                onClick={() => setActiveId(wf.id)}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-[13px] font-medium transition-all cursor-pointer ${
+                  isActive
+                    ? "bg-white text-[#05070C] shadow-[0_4px_22px_rgba(255,255,255,0.22)]"
+                    : "glass-pill text-slate-300 hover:text-white hover:border-sky-300/30"
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{wf.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Obsidian Studio Interactive Pipeline Console with Cursor-Reactive Cyan Wireframe */}
+        <div
+          ref={showcaseRef}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={() => setCursor((c) => ({ ...c, active: false }))}
+          className="relative rounded-[28px] overflow-hidden p-6 sm:p-8 md:p-10"
+          style={{
+            background:
+              "linear-gradient(135deg, rgba(13,23,41,0.92) 0%, rgba(7,12,22,0.95) 52%, rgba(4,7,13,0.98) 100%)",
+            boxShadow:
+              "inset 0 0 0 1px rgba(255,255,255,0.12), inset 0 1px 22px rgba(186,230,253,0.1), 0 40px 100px rgba(0,0,0,0.85)",
+          }}
         >
-          {/* Soft ice-blue rim glow on bottom-left corner (Financial Suite signature) */}
+          {/* Cursor-Reactive Glowing Cyan Geometric Wireframe Overlay */}
           <div
-            className="absolute -bottom-8 -left-10 w-64 h-44 rounded-full blur-3xl pointer-events-none transition-opacity duration-500"
+            className="absolute inset-0 pointer-events-none transition-opacity duration-300"
             style={{
-              opacity: cursor.active ? 0.65 : 0.42,
-              background:
-                "radial-gradient(circle, rgba(125,211,252,0.5) 0%, rgba(56,118,184,0.12) 60%, transparent 80%)",
+              opacity: cursor.active ? 0.95 : 0.35,
+              maskImage: `radial-gradient(280px circle at ${cursor.x}% ${cursor.y}%, black 0%, rgba(0,0,0,0.4) 48%, transparent 78%)`,
+              WebkitMaskImage: `radial-gradient(280px circle at ${cursor.x}% ${cursor.y}%, black 0%, rgba(0,0,0,0.4) 48%, transparent 78%)`,
+            }}
+          >
+            <svg
+              viewBox="0 0 1000 420"
+              className="w-full h-full"
+              fill="none"
+              preserveAspectRatio="none"
+            >
+              <g stroke="#7DD3FC" strokeWidth="0.9" strokeOpacity="0.65">
+                <polygon points="120,30 340,95 240,260 60,210" />
+                <polygon points="340,95 620,40 540,220 240,260" />
+                <polygon points="620,40 910,110 830,310 540,220" />
+                <polygon points="240,260 540,220 460,390 150,360" />
+                <polygon points="540,220 830,310 710,400 460,390" />
+              </g>
+            </svg>
+          </div>
+
+          {/* Cursor Spotlight */}
+          <div
+            className="absolute inset-0 pointer-events-none transition-opacity duration-300"
+            style={{
+              opacity: cursor.active ? 0.85 : 0.25,
+              background: `radial-gradient(260px circle at ${cursor.x}% ${cursor.y}%, rgba(125, 211, 252, 0.16), transparent 72%)`,
             }}
           />
 
-          {/* Matte Metal Card */}
-          <div
-            ref={cardRef}
-            onMouseMove={handleMouseMove}
-            onMouseLeave={() => setCursor((c) => ({ ...c, active: false }))}
-            className="relative w-[320px] sm:w-[480px] md:w-[540px] h-[205px] sm:h-[295px] md:h-[325px] rounded-[24px] overflow-hidden cursor-crosshair select-none"
-            style={{
-              background:
-                "linear-gradient(135deg, #0D1729 0%, #070C16 48%, #04070D 100%)",
-              boxShadow:
-                "inset 0 0 0 1px rgba(255,255,255,0.12), inset 0 1px 18px rgba(186,230,253,0.1), 0 40px 100px rgba(0,0,0,0.85)",
-            }}
-          >
-            {/* Subtle brushed metal diagonal texture */}
-            <div
-              className="absolute inset-0 opacity-20 pointer-events-none"
-              style={{
-                background:
-                  "repeating-linear-gradient(125deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 5px)",
-              }}
-            />
-
-            {/* Cursor-Reactive Glowing Cyan Geometric Wireframe / Polygonal Mesh */}
-            <div
-              className="absolute inset-0 pointer-events-none transition-opacity duration-300"
-              style={{
-                opacity: cursor.active ? 1 : 0.55,
-                maskImage: `radial-gradient(230px circle at ${cursor.x}% ${cursor.y}%, black 0%, rgba(0,0,0,0.45) 45%, transparent 78%)`,
-                WebkitMaskImage: `radial-gradient(230px circle at ${cursor.x}% ${cursor.y}%, black 0%, rgba(0,0,0,0.45) 45%, transparent 78%)`,
-              }}
+          {/* Active Workflow Content */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeWorkflow.id}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.28 }}
+              className="relative z-10 space-y-7"
             >
-              <svg
-                viewBox="0 0 540 325"
-                className="w-full h-full"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <g stroke="#7DD3FC" strokeWidth="1" strokeOpacity="0.9">
-                  {/* Polygonal neural wireframe lattice */}
-                  <polygon points="270,15 390,72 340,168 215,135" fill="rgba(125,211,252,0.05)" />
-                  <polygon points="390,72 525,35 495,180 340,168" fill="rgba(125,211,252,0.04)" />
-                  <polygon points="340,168 495,180 435,295 275,260" fill="rgba(125,211,252,0.05)" />
-                  <polygon points="215,135 340,168 275,260 125,240" fill="rgba(125,211,252,0.03)" />
-                  <polygon points="70,45 270,15 215,135 55,155" />
-                  <polygon points="55,155 215,135 125,240 20,285" />
-                  <line x1="270" y1="15" x2="340" y2="168" stroke="#E0F2FE" strokeWidth="1.2" />
-                  <line x1="390" y1="72" x2="215" y2="135" stroke="#E0F2FE" strokeWidth="1.1" />
-                  <line x1="495" y1="180" x2="275" y2="260" stroke="#7DD3FC" />
-                  <line x1="215" y1="135" x2="275" y2="260" stroke="#E0F2FE" />
-                </g>
-                {/* Glowing vertex nodes */}
-                {[
-                  [270, 15],
-                  [390, 72],
-                  [340, 168],
-                  [215, 135],
-                  [495, 180],
-                  [275, 260],
-                  [125, 240],
-                ].map(([cx, cy], i) => (
-                  <circle
-                    key={i}
-                    cx={cx}
-                    cy={cy}
-                    r="3"
-                    fill="#E0F2FE"
-                    style={{ filter: "drop-shadow(0 0 6px #7DD3FC)" }}
-                  />
-                ))}
-              </svg>
-            </div>
-
-            {/* Soft spotlight glow following cursor */}
-            <div
-              className="absolute inset-0 pointer-events-none transition-opacity duration-300"
-              style={{
-                opacity: cursor.active ? 0.85 : 0.35,
-                background: `radial-gradient(210px circle at ${cursor.x}% ${cursor.y}%, rgba(125, 211, 252, 0.22), transparent 70%)`,
-              }}
-            />
-
-            {/* Bottom-left luminous cyan edge accent */}
-            <div
-              className="absolute inset-0 rounded-[24px] pointer-events-none"
-              style={{
-                boxShadow:
-                  "inset 2px -2px 16px rgba(125,211,252,0.38), inset -1px 1px 10px rgba(255,255,255,0.08)",
-              }}
-            />
-
-            {/* Card Content: Top-Right Etched Silver Logo + Wordmark */}
-            <div className="absolute top-6 right-7 flex items-center gap-2.5">
-              <DivergixMark className="w-5 h-5 opacity-90" />
-              <span className="text-[12px] sm:text-[13px] font-semibold tracking-[0.24em] text-slate-200 uppercase">
-                DIVERGIXSTUDIO
-              </span>
-            </div>
-
-            {/* Card Content: Metallic Silver EMV/AI Core Chip on Left */}
-            <div className="absolute top-1/2 -translate-y-1/2 left-8 sm:left-10 w-12 sm:w-14 h-9 sm:h-11 rounded-lg border border-white/30 bg-gradient-to-br from-slate-200 via-slate-400 to-slate-600 shadow-[0_4px_16px_rgba(0,0,0,0.6)] grid grid-cols-3 grid-rows-3 overflow-hidden opacity-90">
-              <div className="border-r border-b border-slate-800/50" />
-              <div className="border-r border-b border-slate-800/50" />
-              <div className="border-b border-slate-800/50" />
-              <div className="border-r border-b border-slate-800/50" />
-              <div className="border-r border-b border-slate-800/50 bg-slate-200/60" />
-              <div className="border-b border-slate-800/50" />
-              <div className="border-r border-slate-800/50" />
-              <div className="border-r border-slate-800/50" />
-              <div />
-            </div>
-
-            {/* Card Content: Bottom Left & Right Etched Metadata */}
-            <div className="absolute bottom-6 left-8 sm:left-10 right-7 flex items-end justify-between">
-              <div>
-                <p className="text-[9px] sm:text-[10px] tracking-[0.26em] text-sky-300/75 uppercase">
-                  AUTONOMOUS STUDIO PASS
-                </p>
-                <p className="text-[12px] sm:text-[13px] font-medium tracking-[0.18em] text-slate-300 mt-1">
-                  WEB APP · AI · DESIGN HQ
-                </p>
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-6">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-2xl bg-sky-400/10 border border-sky-300/25 flex items-center justify-center shrink-0">
+                    <ActiveIcon className="w-6 h-6 text-sky-300" />
+                  </div>
+                  <div>
+                    <p className="text-[10px] tracking-[0.24em] text-sky-300/85 uppercase">
+                      {activeWorkflow.badge}
+                    </p>
+                    <h3 className="text-xl sm:text-2xl font-medium text-white mt-1">
+                      {activeWorkflow.title}
+                    </h3>
+                    <p className="text-sm text-slate-400 mt-1.5 max-w-2xl leading-relaxed">
+                      {activeWorkflow.summary}
+                    </p>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-400/10 border border-emerald-300/25 text-[11px] font-medium text-emerald-200 whitespace-nowrap self-start md:self-center">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Fully Automated</span>
+                </span>
               </div>
-              <span className="text-[10px] tracking-[0.22em] text-slate-500 uppercase">
-                HQ // 01
-              </span>
-            </div>
-          </div>
-        </motion.div>
 
-        <p className="mt-16 sm:mt-20 text-[12px] tracking-[0.2em] uppercase text-slate-500">
-          Hover over the monolith card to inspect neural wireframe
-        </p>
+              {/* 4-Step Connected Agentic Automation Pipeline */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                {activeWorkflow.steps.map((step) => (
+                  <div
+                    key={step.stage}
+                    className="rounded-2xl p-4 bg-white/[0.03] border border-white/10 hover:border-sky-300/35 transition-colors"
+                  >
+                    <p className="text-[11px] font-mono tracking-wider text-sky-300 uppercase mb-2">
+                      {step.stage}
+                    </p>
+                    <p className="text-sm text-slate-200 leading-snug">
+                      {step.detail}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Output Banner */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-xs sm:text-sm">
+                <div className="inline-flex items-center gap-2 text-slate-200">
+                  <CheckCircle2 className="w-4 h-4 text-sky-300 shrink-0" />
+                  <span>
+                    <strong className="text-white font-medium">Outcome:</strong>{" "}
+                    {activeWorkflow.output}
+                  </span>
+                </div>
+                <a
+                  href="#contact"
+                  className="inline-flex items-center gap-1 text-sky-300 hover:text-white font-medium whitespace-nowrap"
+                >
+                  <span>Build this workflow</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </div>
 
-      {/* Expandable Capability Specs Drawer */}
+      {/* Optional Expandable Overview of All 4 Modules */}
       <AnimatePresence>
-        {showSpecs && (
+        {showAllSpecs && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             className="relative z-10 max-w-[1400px] w-full mx-auto overflow-hidden mb-10"
           >
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 pb-4">
-              {CAPABILITIES.map((cap) => {
-                const Icon = cap.icon;
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2 pb-4">
+              {AGENT_WORKFLOWS.map((wf) => {
+                const Icon = wf.icon;
                 return (
-                  <div
-                    key={cap.title}
-                    className="rounded-2xl p-6 bg-white/[0.025] border border-white/10 hover:border-sky-300/30 transition-colors"
+                  <button
+                    key={wf.id}
+                    onClick={() => setActiveId(wf.id)}
+                    className="text-left rounded-2xl p-5 bg-white/[0.025] border border-white/10 hover:border-sky-300/35 transition-colors cursor-pointer"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-sky-400/10 border border-sky-300/20 flex items-center justify-center mb-4">
-                      <Icon className="w-5 h-5 text-sky-300" />
-                    </div>
-                    <p className="text-[10px] tracking-[0.22em] text-sky-300/80 uppercase mb-2">
-                      {cap.tag}
+                    <Icon className="w-5 h-5 text-sky-300 mb-3" />
+                    <p className="text-sm font-medium text-white">{wf.label}</p>
+                    <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                      {wf.output}
                     </p>
-                    <h3 className="text-lg font-medium text-white mb-2">
-                      {cap.title}
-                    </h3>
-                    <p className="text-sm leading-relaxed text-slate-400">
-                      {cap.desc}
-                    </p>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -281,15 +326,15 @@ export function CapabilitiesSection() {
       <div className="relative z-10 max-w-[1400px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
         <div className="lg:col-span-5 space-y-6 order-2 lg:order-1">
           <p className="text-[14px] sm:text-[15px] leading-[1.68] text-slate-400 max-w-md">
-            Launch production web apps, bespoke design systems, and autonomous
-            AI agents in weeks—with zero bloat, obsessive visual polish, and
-            architecture ready for global scale.
+            Replace repetitive manual marketing, content creation, and branding
+            bottlenecks with autonomous AI agents connected directly to your
+            custom web app.
           </p>
           <a
             href="#contact"
             className="btn-metallic inline-flex items-center gap-2 px-6 py-3 rounded-full text-[14px] font-semibold tracking-tight"
           >
-            <span>Start a Project</span>
+            <span>Deploy Your AI Agent</span>
             <ArrowUpRight className="w-4 h-4" />
           </a>
         </div>
@@ -300,9 +345,9 @@ export function CapabilitiesSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.7 }}
-            className="text-[38px] sm:text-[54px] lg:text-[66px] font-normal tracking-[-0.035em] leading-[1.04] text-white"
+            className="text-[36px] sm:text-[52px] lg:text-[64px] font-normal tracking-[-0.035em] leading-[1.04] text-white"
           >
-            Built to Scale
+            Zero Manual Ops
           </motion.h2>
         </div>
       </div>
