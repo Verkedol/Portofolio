@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowUpRight, ShieldCheck } from "lucide-react";
 
 const PILLARS = [
@@ -11,24 +11,40 @@ const PILLARS = [
 ];
 
 export function FounderSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const portraitY = useTransform(scrollYProgress, [0, 1], [36, -36]);
+  const glowScale = useTransform(scrollYProgress, [0, 0.5, 1], [0.85, 1.15, 0.9]);
+
   return (
     <section
       id="founder"
+      ref={sectionRef}
       className="relative py-24 sm:py-32 px-5 sm:px-10 bg-[#04060A] border-t border-white/[0.06] overflow-hidden"
     >
       {/* Ambient studio moonlight behind founder portrait */}
-      <div
+      <motion.div
         aria-hidden="true"
-        className="absolute left-1/4 top-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full blur-3xl opacity-25 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(125,211,252,0.3) 0%, rgba(11,20,36,0.1) 60%, transparent 80%)",
-        }}
-      />
+        style={{ scale: glowScale }}
+        className="absolute left-1/4 top-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full blur-3xl opacity-30 pointer-events-none"
+        initial={false}
+      >
+        <div
+          className="w-full h-full rounded-full"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(125,211,252,0.34) 0%, rgba(11,20,36,0.12) 60%, transparent 80%)",
+          }}
+        />
+      </motion.div>
 
       <div className="relative z-10 max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-        {/* Left: Executive Monochrome Founder Portrait */}
+        {/* Left: Executive Monochrome Founder Portrait with Scroll 3D Depth */}
         <motion.div
+          style={{ y: portraitY }}
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}

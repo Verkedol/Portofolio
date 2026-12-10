@@ -22,6 +22,7 @@ import {
   OPTIONAL_ADDONS,
   INCLUDED_FACILITIES,
 } from "@/data/astrajingga";
+import { AstrajinggaJourneySlide } from "@/components/AstrajinggaJourneySlide";
 
 function formatIDR(amount: number) {
   return new Intl.NumberFormat("id-ID", {
@@ -198,6 +199,12 @@ export default function AstrajinggaTourPage() {
           </div>
 
           <nav className="hidden md:flex items-center gap-6 text-xs font-bold text-emerald-50">
+            <a
+              href="#peta-perjalanan"
+              className="hover:text-[#FACC15] transition-colors"
+            >
+              Peta Perjalanan
+            </a>
             <a href="#paket" className="hover:text-[#FACC15] transition-colors">
               Paket Gathering
             </a>
@@ -452,6 +459,11 @@ export default function AstrajinggaTourPage() {
           </div>
         </div>
       </section>
+
+      {/* ===================================================================== */}
+      {/* SECTION 1.5: HORIZONTAL SCROLL / SLIDE ROAD-TRIP MAP + ANIMATED BUS   */}
+      {/* ===================================================================== */}
+      <AstrajinggaJourneySlide />
 
       {/* ===================================================================== */}
       {/* SECTION 2: BRIGHT CATALOG-THEMED PACKAGE SHOWCASE (3D TILT CARDS)     */}

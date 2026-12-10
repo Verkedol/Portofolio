@@ -730,6 +730,56 @@ export default function UmkmRestoDemoPage() {
               </div>
             </div>
 
+            {/* Animated Order-to-Table Journey Track (Moves Delivery Tray across 4 Stations!) */}
+            <div className="rounded-2xl p-4 sm:p-5 bg-white border border-[#522B18]/10 space-y-3">
+              <div className="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-[#522B18]/75">
+                <span>Live Order Journey Track</span>
+                <span className="text-[#E08E62]">
+                  {activeTab === "pelanggan" && "Tahap 1/4 · Pesan dari QR Meja"}
+                  {activeTab === "kasir" && "Tahap 2/4 · Notif Masuk & Verifikasi Kasir"}
+                  {activeTab === "kitchen" && "Tahap 3/4 · Dimasak & Diantar Kitchen"}
+                  {activeTab === "admin" && "Tahap 4/4 · Stok Bahan Otomatis Terpotong"}
+                </span>
+              </div>
+              <div className="relative h-2.5 rounded-full bg-[#FDD9C2]/70 overflow-visible">
+                <motion.div
+                  animate={{
+                    width:
+                      activeTab === "pelanggan"
+                        ? "14%"
+                        : activeTab === "kasir"
+                        ? "45%"
+                        : activeTab === "kitchen"
+                        ? "74%"
+                        : "100%",
+                  }}
+                  transition={{ type: "spring", stiffness: 160, damping: 20 }}
+                  className="h-full rounded-full bg-[#522B18]"
+                />
+                {/* Gliding Serving Tray Icon */}
+                <motion.div
+                  animate={{
+                    left:
+                      activeTab === "pelanggan"
+                        ? "8%"
+                        : activeTab === "kasir"
+                        ? "40%"
+                        : activeTab === "kitchen"
+                        ? "70%"
+                        : "93%",
+                    y: [0, -3, 0],
+                  }}
+                  transition={{
+                    left: { type: "spring", stiffness: 160, damping: 20 },
+                    y: { duration: 1.4, repeat: Infinity, ease: "easeInOut" },
+                  }}
+                  className="absolute -top-3.5 w-9 h-9 rounded-full bg-[#522B18] border-2 border-[#FFFDF9] shadow-md flex items-center justify-center text-[#F6E47A]"
+                >
+                  <Truck className="w-4 h-4" />
+                </motion.div>
+              </div>
+            </div>
+
             {/* TAB 1: PELANGGAN QR MEJA */}
             {activeTab === "pelanggan" && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">

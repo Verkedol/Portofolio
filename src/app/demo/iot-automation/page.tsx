@@ -298,16 +298,74 @@ function IotAutomationContent() {
       </header>
 
       <main className="relative z-10 max-w-[1380px] mx-auto px-4 sm:px-8 py-9">
-        {/* Live Telemetry Bar */}
-        <div className="mb-7 rounded-2xl px-5 py-3 bg-white/[0.03] backdrop-blur-md border border-white/10 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono">
-          <div className="flex items-center gap-2.5 text-sky-200">
-            <Radio className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-            <span>3D LIDAR &amp; HARDWARE TELEMETRY ACTIVE</span>
+        {/* Live Animated Horizontal Hardware Telemetry Track (Moving Sensor Node across all 3 IoT Systems) */}
+        <div className="mb-7 rounded-2xl p-4 sm:p-5 bg-white/[0.03] backdrop-blur-md border border-white/10 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono">
+            <div className="flex items-center gap-2.5 text-sky-200">
+              <Radio className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
+              <span>3D LIDAR &amp; HARDWARE TELEMETRY ACTIVE</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-4 text-slate-400">
+              <span>LATENCY: 14ms</span>
+              <span>EDGE AI: ONLINE</span>
+              <span className="text-emerald-300">● ZERO MANUAL OPERATOR</span>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-4 text-slate-400">
-            <span>LATENCY: 14ms</span>
-            <span>EDGE AI: ONLINE</span>
-            <span className="text-emerald-300">● ZERO MANUAL OPERATOR</span>
+
+          {/* Animated Rail with Moving IoT Shuttle */}
+          <div className="relative pt-2 pb-1">
+            <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+              <motion.div
+                animate={{
+                  width:
+                    tab === "parking"
+                      ? "18%"
+                      : tab === "laundry"
+                      ? "56%"
+                      : "100%",
+                  backgroundColor: TAB_ACCENT[tab],
+                }}
+                transition={{ type: "spring", stiffness: 150, damping: 22 }}
+                className="h-full rounded-full shadow-[0_0_16px_currentColor]"
+              />
+            </div>
+            <motion.div
+              animate={{
+                left:
+                  tab === "parking"
+                    ? "14%"
+                    : tab === "laundry"
+                    ? "52%"
+                    : "92%",
+              }}
+              transition={{ type: "spring", stiffness: 150, damping: 22 }}
+              className="absolute top-0 -translate-x-1/2 w-6 h-6 rounded-full bg-[#04060A] border-2 border-white flex items-center justify-center shadow-[0_0_18px_rgba(125,211,252,0.85)]"
+            >
+              <span
+                className="w-2.5 h-2.5 rounded-full animate-pulse"
+                style={{ backgroundColor: TAB_ACCENT[tab] }}
+              />
+            </motion.div>
+            <div className="mt-2.5 flex justify-between text-[10px] font-mono text-slate-400">
+              <button
+                onClick={() => setTab("parking")}
+                className={`cursor-pointer hover:text-white ${tab === "parking" ? "text-sky-300 font-bold" : ""}`}
+              >
+                01 · ANPR PARKING GATE
+              </button>
+              <button
+                onClick={() => setTab("laundry")}
+                className={`cursor-pointer hover:text-white ${tab === "laundry" ? "text-emerald-300 font-bold" : ""}`}
+              >
+                02 · FACE-ID LAUNDRY
+              </button>
+              <button
+                onClick={() => setTab("motowash")}
+                className={`cursor-pointer hover:text-white ${tab === "motowash" ? "text-cyan-300 font-bold" : ""}`}
+              >
+                03 · HYDRAULIC MOTOWASH
+              </button>
+            </div>
           </div>
         </div>
 
