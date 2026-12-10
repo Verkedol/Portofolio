@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   Sparkles,
 } from "lucide-react";
+import { WaveGridWebGL } from "./WaveGridWebGL";
 
 const AGENT_WORKFLOWS = [
   {
@@ -112,6 +113,7 @@ export function CapabilitiesSection() {
             "radial-gradient(ellipse 68% 52% at 50% 50%, rgba(15, 29, 52, 0.55) 0%, rgba(4, 6, 10, 0.96) 72%, #04060A 100%)",
         }}
       />
+      <WaveGridWebGL />
 
       {/* Oversized Edge-to-Edge Ultra-Low-Opacity DIVERGIXSTUDIO Watermark */}
       <div

@@ -18,6 +18,7 @@ import {
   OPTIONAL_ADDONS,
   INCLUDED_FACILITIES,
 } from "@/data/astrajingga";
+import { RetreatMistCanvas } from "@/components/RetreatMistCanvas";
 
 function formatIDR(amount: number) {
   return new Intl.NumberFormat("id-ID", {
@@ -83,10 +84,14 @@ export default function AstrajinggaTourPage() {
     offset: ["start start", "end start"],
   });
 
-  // Norvik Slowhouse inspired subtle 3D parallax depth
-  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
-  const titleY = useTransform(scrollYProgress, [0, 1], ["0%", "34%"]);
-  const hotspotY = useTransform(scrollYProgress, [0, 1], ["0%", "-14%"]);
+  // Norvik Slowhouse sticky 175vh cinematic drone-zoom + parallax choreography
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.03, 1.24]);
+  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "8%"]);
+  const titleY = useTransform(scrollYProgress, [0, 1], [0, 115]);
+  const titleOpacity = useTransform(scrollYProgress, [0.45, 0.92], [1, 0.08]);
+  const hotspotLeftY = useTransform(scrollYProgress, [0, 1], [0, -75]);
+  const hotspotRightY = useTransform(scrollYProgress, [0, 1], [0, -110]);
+  const bottomOpacity = useTransform(scrollYProgress, [0.5, 0.95], [1, 0.1]);
 
   const [duration, setDuration] = useState<"1D" | "2D1N">("2D1N");
   const [selectedPkgId, setSelectedPkgId] = useState("2d-op3");
@@ -125,176 +130,176 @@ export default function AstrajinggaTourPage() {
 
   return (
     <div className="min-h-screen bg-[#141618] text-white selection:bg-[#D99B26]/30">
-      {/* SECTION 1: MOUNTAIN RETREAT (NORVIK SLOWHOUSE STYLE) FULL-BLEED 100VH HERO */}
+      {/* SECTION 1: MOUNTAIN RETREAT (NORVIK SLOWHOUSE STYLE) 175VH STICKY SCROLL HERO */}
       <section
         ref={heroRef}
-        className="relative min-h-screen w-full overflow-hidden flex flex-col justify-between p-5 sm:p-9 lg:p-11"
+        className="relative h-[175vh] w-full bg-[#141618]"
       >
-        {/* Full-bleed Moody Pangalengan Retreat Photo with 3D Scroll Parallax */}
-        <motion.div
-          style={{ y: bgY }}
-          className="absolute inset-0 pointer-events-none"
-        >
-          <img
-            src="/images/astrajingga-retreat-hero.jpg"
-            alt="Astrajingga Pangalengan Lakeside Mountain Retreat"
-            className="w-full h-[116%] object-cover object-center scale-105"
-          />
-          {/* Subtle charcoal-to-mist vignette for ultra-crisp editorial legibility */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(180deg, rgba(20,22,24,0.34) 0%, rgba(20,22,24,0.16) 42%, rgba(20,22,24,0.72) 86%, #141618 100%)",
-            }}
-          />
-        </motion.div>
-
-        {/* TOP BAR: Oversized Display Title (Left) + Glassmorphic Lowercase Pill Cluster & White Phone CTA (Right) */}
-        <div className="relative z-20 flex flex-col lg:flex-row items-start justify-between gap-6">
-          {/* Top-Left Brand Anchor: Oversized Display Typography (Norvik Slowhouse signature) */}
-          <motion.div style={{ y: titleY }} className="space-y-3">
-            <Link
-              href="/#work"
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#141618]/55 backdrop-blur-md border border-white/15 text-[11px] text-white/80 hover:text-white transition-colors"
-            >
-              <ArrowLeft className="w-3 h-3" />
-              <span>divergixstudio hq</span>
-            </Link>
-            <h1 className="text-[52px] sm:text-[78px] lg:text-[98px] font-semibold tracking-[-0.04em] leading-[0.9] text-white drop-shadow-[0_12px_36px_rgba(0,0,0,0.42)]">
-              Astrajingga
-              <br />
-              Pangalengan
-            </h1>
+        <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between p-5 sm:p-9 lg:p-11">
+          {/* Full-bleed Moody Pangalengan Retreat Photo with 3D Scroll Drone Zoom */}
+          <motion.div
+            style={{ y: bgY, scale: bgScale }}
+            className="absolute inset-0 pointer-events-none"
+          >
+            <img
+              src="/images/astrajingga-retreat-hero.jpg"
+              alt="Astrajingga Pangalengan Lakeside Mountain Retreat"
+              className="w-full h-full object-cover object-center"
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(180deg, rgba(20,22,24,0.34) 0%, rgba(20,22,24,0.16) 42%, rgba(20,22,24,0.74) 86%, #141618 100%)",
+              }}
+            />
           </motion.div>
 
-          {/* Top-Right Glassmorphic Lowercase Pill Cluster + Solid White Phone CTA */}
-          <nav
-            aria-label="Astrajingga Navigation"
-            className="flex flex-wrap items-center gap-2 self-start lg:self-auto"
-          >
-            {[
-              { href: "#packages", label: "packages" },
-              { href: "#calculator", label: "calculator" },
-              { href: "#itinerary", label: "itinerary" },
-              { href: "#facilities", label: "facilities" },
-            ].map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                className="px-4 py-2 rounded-full bg-white/[0.14] hover:bg-white/[0.24] backdrop-blur-md border border-white/15 text-[12px] font-medium text-white transition-all"
+          {/* Real-time Three.js Golden Fireflies & Highland Mist */}
+          <RetreatMistCanvas />
+
+          {/* TOP BAR: Oversized Display Title (Left) + Glassmorphic Lowercase Pill Cluster & White Phone CTA (Right) */}
+          <div className="relative z-20 flex flex-col lg:flex-row items-start justify-between gap-6">
+            <motion.div style={{ y: titleY, opacity: titleOpacity }} className="space-y-3">
+              <Link
+                href="/#work"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#141618]/55 backdrop-blur-md border border-white/15 text-[11px] text-white/80 hover:text-white transition-colors"
               >
-                {item.label}
-              </a>
-            ))}
-            <a
-              href={`https://wa.me/6285795111522?text=${encodeURIComponent(
-                waMessage
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-5 py-2 rounded-full bg-white hover:bg-[#F5F5F4] text-[#141618] text-[12px] font-semibold tracking-tight transition-all shadow-[0_8px_28px_rgba(0,0,0,0.35)]"
+                <ArrowLeft className="w-3 h-3" />
+                <span>divergixstudio hq</span>
+              </Link>
+              <h1 className="text-[52px] sm:text-[78px] lg:text-[98px] font-semibold tracking-[-0.04em] leading-[0.9] text-white drop-shadow-[0_12px_36px_rgba(0,0,0,0.42)]">
+                Astrajingga
+                <br />
+                Pangalengan
+              </h1>
+            </motion.div>
+
+            <nav
+              aria-label="Astrajingga Navigation"
+              className="flex flex-wrap items-center gap-2 self-start lg:self-auto"
             >
-              +62 (857)-9511-1522
-            </a>
-          </nav>
-        </div>
-
-        {/* MID-VIEWPORT: TWO FLOATING HOTSPOT CALLOUT CARDS (Exact Norvik Slowhouse Signature!) */}
-        <motion.div
-          style={{ y: hotspotY }}
-          className="relative z-20 my-10 lg:my-0 flex flex-col md:flex-row items-start md:items-end justify-end gap-5 lg:gap-10 pointer-events-auto"
-        >
-          {/* Hotspot 1: Bottom-Center pointing to Lakeside / Rafting */}
-          <a
-            href="#packages"
-            className="group relative md:mr-auto md:ml-[24%] flex flex-col items-center"
-          >
-            <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-[#141618]/72 backdrop-blur-xl border border-white/20 hover:border-[#D99B26]/60 transition-all max-w-[300px] shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
-              <div className="space-y-1 pl-1">
-                <p className="text-[12px] font-medium text-white">
-                  Palayangan 5Km rapids
-                </p>
-                <p className="text-[11px] leading-[1.45] text-white/70">
-                  Rafting, Flying Fox 200m &amp; Paintball War. Guided with
-                  drone crew &amp; river rescue.
-                </p>
-              </div>
-              <img
-                src="/images/astrajingga-rafting.jpg"
-                alt="Palayangan Rafting"
-                className="w-16 h-16 rounded-xl object-cover shrink-0 border border-white/15"
-              />
-            </div>
-            {/* Thin vertical white hairline + circular white pin dot */}
-            <div className="hidden md:flex flex-col items-center">
-              <div className="w-px h-10 bg-white/55" />
-              <span className="w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_12px_#ffffff]" />
-            </div>
-          </a>
-
-          {/* Hotspot 2: Mid-Right pointing to Situ Cileunca Ridge */}
-          <a
-            href="#calculator"
-            className="group relative md:-translate-y-16 flex flex-col items-center"
-          >
-            <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-[#141618]/72 backdrop-blur-xl border border-white/20 hover:border-[#D99B26]/60 transition-all max-w-[310px] shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
-              <img
-                src="/images/astrajingga-ridge-thumb.jpg"
-                alt="Situ Cileunca Ridge"
-                className="w-16 h-16 rounded-xl object-cover shrink-0 border border-white/15"
-              />
-              <div className="space-y-1 pr-1">
-                <p className="text-[12px] font-medium text-white">
-                  Situ Cileunca ridge
-                </p>
-                <p className="text-[11px] leading-[1.45] text-white/70">
-                  Pines at 1500 Mdpl hold the quiet. Lakeside glamping, bonfire
-                  &amp; warm togetherness.
-                </p>
-              </div>
-            </div>
-            <div className="hidden md:flex flex-col items-center">
-              <div className="w-px h-12 bg-white/55" />
-              <span className="w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_12px_#ffffff]" />
-            </div>
-          </a>
-        </motion.div>
-
-        {/* BOTTOM BAR: Poetic Manifesto + ( 2026 ) on Left, "keep going ↓" Circular Cue on Right */}
-        <div className="relative z-20 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-8 pt-4">
-          <div className="max-w-md space-y-4">
-            <p className="text-[20px] sm:text-[24px] font-normal leading-[1.22] tracking-[-0.015em] text-[#F5F5F4]">
-              We shaped a gathering
-              <br />
-              among the pines that
-              <br />
-              renews teams
-            </p>
-            <div className="flex items-end justify-between gap-6">
-              <p className="text-[11px] sm:text-[12px] leading-[1.6] text-white/65 max-w-[290px]">
-                PT. Astrajingga Ceria Wisata — curated corporate outbound,
-                lakeside glamping, and Palayangan rafting from Bandung &amp;
-                Jabodetabek. No hidden cost.
-              </p>
-              <span className="text-[12px] tracking-[0.12em] text-white/80 font-medium whitespace-nowrap">
-                ( 2026 )
-              </span>
-            </div>
+              {[
+                { href: "#packages", label: "packages" },
+                { href: "#calculator", label: "calculator" },
+                { href: "#itinerary", label: "itinerary" },
+                { href: "#facilities", label: "facilities" },
+              ].map((item) => (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  className="px-4 py-2 rounded-full bg-white/[0.14] hover:bg-white/[0.24] backdrop-blur-md border border-white/15 text-[12px] font-medium text-white transition-all"
+                >
+                  {item.label}
+                </a>
+              ))}
+              <a
+                href={`https://wa.me/6285795111522?text=${encodeURIComponent(
+                  waMessage
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-5 py-2 rounded-full bg-white hover:bg-[#F5F5F4] text-[#141618] text-[12px] font-semibold tracking-tight transition-all shadow-[0_8px_28px_rgba(0,0,0,0.35)]"
+              >
+                +62 (857)-9511-1522
+              </a>
+            </nav>
           </div>
 
-          {/* Bottom-Right "keep going" circular scroll indicator */}
-          <a
-            href="#packages"
-            className="group flex flex-col items-center gap-2 self-end"
+          {/* MID-VIEWPORT: TWO FLOATING HOTSPOT CALLOUT CARDS WITH INDEPENDENT 3D PARALLAX */}
+          <div className="relative z-20 my-6 lg:my-0 flex flex-col md:flex-row items-start md:items-end justify-end gap-5 lg:gap-10 pointer-events-auto">
+            <motion.a
+              style={{ y: hotspotLeftY }}
+              href="#packages"
+              className="group relative md:mr-auto md:ml-[24%] flex flex-col items-center"
+            >
+              <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-[#141618]/72 backdrop-blur-xl border border-white/20 hover:border-[#D99B26]/60 transition-all max-w-[300px] shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+                <div className="space-y-1 pl-1">
+                  <p className="text-[12px] font-medium text-white">
+                    Palayangan 5Km rapids
+                  </p>
+                  <p className="text-[11px] leading-[1.45] text-white/70">
+                    Rafting, Flying Fox 200m &amp; Paintball War. Guided with
+                    drone crew &amp; river rescue.
+                  </p>
+                </div>
+                <img
+                  src="/images/astrajingga-rafting.jpg"
+                  alt="Palayangan Rafting"
+                  className="w-16 h-16 rounded-xl object-cover shrink-0 border border-white/15"
+                />
+              </div>
+              <div className="hidden md:flex flex-col items-center">
+                <div className="w-px h-10 bg-white/55" />
+                <span className="w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_12px_#ffffff]" />
+              </div>
+            </motion.a>
+
+            <motion.a
+              style={{ y: hotspotRightY }}
+              href="#calculator"
+              className="group relative md:-translate-y-16 flex flex-col items-center"
+            >
+              <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-[#141618]/72 backdrop-blur-xl border border-white/20 hover:border-[#D99B26]/60 transition-all max-w-[310px] shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+                <img
+                  src="/images/astrajingga-ridge-thumb.jpg"
+                  alt="Situ Cileunca Ridge"
+                  className="w-16 h-16 rounded-xl object-cover shrink-0 border border-white/15"
+                />
+                <div className="space-y-1 pr-1">
+                  <p className="text-[12px] font-medium text-white">
+                    Situ Cileunca ridge
+                  </p>
+                  <p className="text-[11px] leading-[1.45] text-white/70">
+                    Pines at 1500 Mdpl hold the quiet. Lakeside glamping, bonfire
+                    &amp; warm togetherness.
+                  </p>
+                </div>
+              </div>
+              <div className="hidden md:flex flex-col items-center">
+                <div className="w-px h-12 bg-white/55" />
+                <span className="w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_12px_#ffffff]" />
+              </div>
+            </motion.a>
+          </div>
+
+          {/* BOTTOM BAR: Poetic Manifesto + ( 2026 ) & "keep going ↓" */}
+          <motion.div
+            style={{ opacity: bottomOpacity }}
+            className="relative z-20 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-8 pt-2"
           >
-            <span className="text-[11px] tracking-[0.1em] text-white/75 group-hover:text-white transition-colors">
-              keep going
-            </span>
-            <span className="w-12 h-12 rounded-full bg-white/[0.12] hover:bg-white/[0.2] backdrop-blur-md border border-white/25 flex items-center justify-center transition-all group-hover:translate-y-0.5">
-              <ArrowDown className="w-4 h-4 text-white" />
-            </span>
-          </a>
+            <div className="max-w-md space-y-4">
+              <p className="text-[20px] sm:text-[24px] font-normal leading-[1.22] tracking-[-0.015em] text-[#F5F5F4]">
+                We shaped a gathering
+                <br />
+                among the pines that
+                <br />
+                renews teams
+              </p>
+              <div className="flex items-end justify-between gap-6">
+                <p className="text-[11px] sm:text-[12px] leading-[1.6] text-white/65 max-w-[290px]">
+                  PT. Astrajingga Ceria Wisata — curated corporate outbound,
+                  lakeside glamping, and Palayangan rafting from Bandung &amp;
+                  Jabodetabek. No hidden cost.
+                </p>
+                <span className="text-[12px] tracking-[0.12em] text-white/80 font-medium whitespace-nowrap">
+                  ( 2026 )
+                </span>
+              </div>
+            </div>
+
+            <a
+              href="#packages"
+              className="group flex flex-col items-center gap-2 self-end"
+            >
+              <span className="text-[11px] tracking-[0.1em] text-white/75 group-hover:text-white transition-colors">
+                keep going
+              </span>
+              <span className="w-12 h-12 rounded-full bg-white/[0.12] hover:bg-white/[0.2] backdrop-blur-md border border-white/25 flex items-center justify-center transition-all group-hover:translate-y-0.5">
+                <ArrowDown className="w-4 h-4 text-white" />
+              </span>
+            </a>
+          </motion.div>
         </div>
       </section>
 

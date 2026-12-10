@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -161,6 +161,28 @@ const STATUS_META: Record<OrderStatus, { label: string; badge: string }> = {
 };
 
 export default function UmkmRestoDemoPage() {
+  const heroScrollRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroScrollRef,
+    offset: ["start start", "end start"],
+  });
+
+  // Exact Juno scroll-driven choreography: peach -> warm cream + tilted bottle straightens + ring/copy clears
+  const heroBg = useTransform(scrollYProgress, [0, 0.72], ["#FDD9C2", "#FFFDF9"]);
+  const drinkRotate = useTransform(scrollYProgress, [0, 0.72], [-7, 0]);
+  const drinkScale = useTransform(scrollYProgress, [0, 0.72], [1, 1.12]);
+  const drinkX = useTransform(scrollYProgress, [0, 0.72], ["0%", "42%"]);
+  const ringOpacity = useTransform(scrollYProgress, [0, 0.45], [1, 0]);
+  const rightCopyOpacity = useTransform(scrollYProgress, [0, 0.45], [1, 0]);
+  const rightCopyX = useTransform(scrollYProgress, [0, 0.45], [0, 60]);
+
+  const [preloaderDone, setPreloaderDone] = useState(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => setPreloaderDone(true), 1150);
+    return () => clearTimeout(t);
+  }, []);
+
   const [activeTab, setActiveTab] = useState<
     "pelanggan" | "kasir" | "kitchen" | "admin"
   >("pelanggan");
@@ -292,6 +314,45 @@ export default function UmkmRestoDemoPage() {
 
   return (
     <div className="min-h-screen bg-[#FFFDF9] text-[#522B18] selection:bg-[#FDD9C2]">
+      {/* Exact Juno Kinetic Pill-to-Wordmark Preloader */}
+      <AnimatePresence>
+        {!preloaderDone && (
+          <motion.div
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.45 } }}
+            className="fixed inset-0 z-[100] bg-[#FDD9C2] flex flex-col items-center justify-center gap-4"
+          >
+            <div className="flex items-center gap-3">
+              {[0, 1, 2].map((idx) => (
+                <motion.span
+                  key={idx}
+                  initial={{ height: 68, width: 22, borderRadius: 999 }}
+                  animate={{
+                    height: [68, 28, 12],
+                    width: [22, 46, 12],
+                    opacity: [1, 1, 0],
+                  }}
+                  transition={{
+                    duration: 0.75,
+                    delay: idx * 0.08,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="bg-[#522B18] block"
+                />
+              ))}
+            </div>
+            <motion.span
+              initial={{ scale: 0.65, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.55, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
+              className="text-[72px] sm:text-[96px] font-black tracking-[-0.06em] leading-none text-[#522B18]"
+            >
+              rasa.
+            </motion.span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Live Toast Notification */}
       <AnimatePresence>
         {toast && (
@@ -307,210 +368,226 @@ export default function UmkmRestoDemoPage() {
         )}
       </AnimatePresence>
 
-      {/* SECTION 1: PROTEIN ICED TEA (JUNO STYLE) WARM PEACH HERO */}
-      <section className="relative min-h-screen w-full bg-[#FDD9C2] text-[#522B18] flex flex-col justify-between px-5 sm:px-10 pt-6 pb-8 overflow-hidden">
-        {/* Top Row: Back to HQ + Giant Chunky Lowercase Bubble Wordmark (juno signature) */}
-        <div className="max-w-[1360px] w-full mx-auto flex items-center justify-between">
-          <Link
-            href="/#work"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#522B18]/10 hover:bg-[#522B18]/15 text-xs font-semibold text-[#522B18] transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>DivergixStudio HQ</span>
-          </Link>
+      {/* SECTION 1: PROTEIN ICED TEA (JUNO STYLE) 165VH STICKY SCROLL-DRIVEN HERO */}
+      <motion.section
+        ref={heroScrollRef}
+        style={{ backgroundColor: heroBg }}
+        className="relative h-[165vh] w-full text-[#522B18]"
+      >
+        <div className="sticky top-0 h-screen w-full flex flex-col justify-between px-5 sm:px-10 pt-6 pb-8 overflow-hidden">
+          {/* Top Row: Back to HQ + Giant Chunky Lowercase Bubble Wordmark */}
+          <div className="max-w-[1360px] w-full mx-auto flex items-center justify-between">
+            <Link
+              href="/#work"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#522B18]/10 hover:bg-[#522B18]/15 text-xs font-semibold text-[#522B18] transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>DivergixStudio HQ</span>
+            </Link>
 
-          {/* Chunky lowercase bubble wordmark centered */}
-          <span className="text-[42px] sm:text-[56px] font-black tracking-[-0.06em] leading-none text-[#522B18] select-none">
-            rasa.
-          </span>
+            <span className="text-[42px] sm:text-[56px] font-black tracking-[-0.06em] leading-none text-[#522B18] select-none">
+              rasa.
+            </span>
 
-          <div className="hidden sm:flex items-center gap-2 text-xs font-bold text-[#522B18]/80">
-            <span className="w-2 h-2 rounded-full bg-emerald-600" />
-            <span>UMKM Smart Resto OS</span>
-          </div>
-        </div>
-
-        {/* Center Hero Split: Left Tilted Product + Thick White Ring + 3 White Stat Badges | Right Condensed Headline */}
-        <div className="max-w-[1240px] w-full mx-auto my-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          {/* Left-Center Focal Product Visual (Exact Juno Ring + Circular Stat Badges + Handwritten Note) */}
-          <div className="lg:col-span-6 relative flex items-center justify-center py-6">
-            {/* Handwritten annotation top-left */}
-            <div className="hidden sm:block absolute -top-2 left-2 sm:left-6 z-20">
-              <p
-                className="text-2xl leading-tight text-[#522B18] -rotate-6"
-                style={{ fontFamily: "var(--font-caveat), cursive" }}
-              >
-                Scan QR.
-                <br />
-                Langsung masak.
-              </p>
-              <svg
-                width="56"
-                height="34"
-                viewBox="0 0 56 34"
-                fill="none"
-                className="ml-6 mt-1 text-[#522B18]"
-              >
-                <path
-                  d="M4 4 C 14 22, 30 28, 48 24 M 41 18 L 50 24 L 42 30"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+            <div className="hidden sm:flex items-center gap-2 text-xs font-bold text-[#522B18]/80">
+              <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
+              <span>Scroll to Morph</span>
             </div>
+          </div>
 
-            {/* Thick Crisp White Ring behind focal product */}
-            <div className="relative w-[290px] h-[290px] sm:w-[370px] sm:h-[370px] rounded-full border-[14px] sm:border-[18px] border-white flex items-center justify-center shadow-[0_24px_60px_rgba(82,43,24,0.12)]">
-              {/* Tilted Hero Signature Beverage Card */}
+          {/* Center Hero Split with Scroll-Driven Product Straighten & Morph */}
+          <div className="max-w-[1240px] w-full mx-auto my-4 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-6 relative flex items-center justify-center py-4">
+              {/* Handwritten annotation top-left */}
               <motion.div
-                initial={{ rotate: -10, scale: 0.94, opacity: 0 }}
-                animate={{ rotate: -6, scale: 1, opacity: 1 }}
-                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-                className="relative w-[205px] h-[265px] sm:w-[245px] sm:h-[320px] rounded-[32px] overflow-hidden border-[6px] border-white shadow-[0_28px_60px_rgba(82,43,24,0.25)] bg-[#FFFDF9]"
+                style={{ opacity: ringOpacity }}
+                className="hidden sm:block absolute -top-2 left-2 sm:left-6 z-20"
               >
-                <img
-                  src="/images/resto-drink-matcha.jpg"
-                  alt="Signature UMKM Resto Iced Matcha Oat Latte"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute bottom-3 inset-x-3 px-3 py-2 rounded-2xl bg-[#FFFDF9]/92 backdrop-blur-md text-center">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#522B18]/70">
-                    rasa · QR Table #01
-                  </p>
-                  <p className="text-xs font-extrabold text-[#522B18]">
-                    Matcha Oat Latte · Rp 26k
-                  </p>
-                </div>
+                <p
+                  className="text-2xl leading-tight text-[#522B18] -rotate-6"
+                  style={{ fontFamily: "var(--font-caveat), cursive" }}
+                >
+                  Scan QR.
+                  <br />
+                  Langsung masak.
+                </p>
+                <svg
+                  width="56"
+                  height="34"
+                  viewBox="0 0 56 34"
+                  fill="none"
+                  className="ml-6 mt-1 text-[#522B18]"
+                >
+                  <path
+                    d="M4 4 C 14 22, 30 28, 48 24 M 41 18 L 50 24 L 42 30"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </motion.div>
 
-              {/* 3 Crisp White Circular Stat Badges stacked along left edge of ring */}
-              <div className="absolute -left-5 sm:-left-10 top-1/2 -translate-y-1/2 flex flex-col gap-3 z-20">
-                {[
-                  { big: "QR", sub: "Order Meja" },
-                  { big: "0s", sub: "Notif Kasir" },
-                  { big: "Auto", sub: "Potong Stok" },
-                ].map((badge) => (
-                  <div
-                    key={badge.sub}
-                    className="w-[72px] h-[72px] sm:w-[82px] sm:h-[82px] rounded-full bg-white shadow-[0_10px_28px_rgba(82,43,24,0.14)] flex flex-col items-center justify-center text-center p-1"
-                  >
-                    <span className="text-sm sm:text-base font-black text-[#522B18] leading-none">
-                      {badge.big}
-                    </span>
-                    <span className="text-[9px] sm:text-[10px] font-semibold text-[#522B18]/75 leading-tight mt-0.5">
-                      {badge.sub}
-                    </span>
+              {/* White Ring (fades smoothly on scroll while focal drink straightens!) */}
+              <div className="relative w-[290px] h-[290px] sm:w-[370px] sm:h-[370px] flex items-center justify-center">
+                <motion.div
+                  style={{ opacity: ringOpacity }}
+                  className="absolute inset-0 rounded-full border-[14px] sm:border-[18px] border-white shadow-[0_24px_60px_rgba(82,43,24,0.12)] pointer-events-none"
+                />
+
+                {/* Tilted Hero Signature Beverage Card -> straightens & centers on scroll */}
+                <motion.div
+                  style={{
+                    rotate: drinkRotate,
+                    scale: drinkScale,
+                    x: drinkX,
+                  }}
+                  className="relative z-10 w-[205px] h-[265px] sm:w-[245px] sm:h-[320px] rounded-[32px] overflow-hidden border-[6px] border-white shadow-[0_28px_60px_rgba(82,43,24,0.25)] bg-[#FFFDF9]"
+                >
+                  <img
+                    src="/images/resto-drink-matcha.jpg"
+                    alt="Signature UMKM Resto Iced Matcha Oat Latte"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute bottom-3 inset-x-3 px-3 py-2 rounded-2xl bg-[#FFFDF9]/92 backdrop-blur-md text-center">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#522B18]/70">
+                      rasa · QR Table #01
+                    </p>
+                    <p className="text-xs font-extrabold text-[#522B18]">
+                      Matcha Oat Latte · Rp 26k
+                    </p>
                   </div>
-                ))}
+                </motion.div>
+
+                {/* 3 Crisp White Circular Stat Badges */}
+                <motion.div
+                  style={{ opacity: ringOpacity }}
+                  className="absolute -left-5 sm:-left-10 top-1/2 -translate-y-1/2 flex flex-col gap-3 z-20"
+                >
+                  {[
+                    { big: "QR", sub: "Order Meja" },
+                    { big: "0s", sub: "Notif Kasir" },
+                    { big: "Auto", sub: "Potong Stok" },
+                  ].map((badge) => (
+                    <div
+                      key={badge.sub}
+                      className="w-[72px] h-[72px] sm:w-[82px] sm:h-[82px] rounded-full bg-white shadow-[0_10px_28px_rgba(82,43,24,0.14)] flex flex-col items-center justify-center text-center p-1"
+                    >
+                      <span className="text-sm sm:text-base font-black text-[#522B18] leading-none">
+                        {badge.big}
+                      </span>
+                      <span className="text-[9px] sm:text-[10px] font-semibold text-[#522B18]/75 leading-tight mt-0.5">
+                        {badge.sub}
+                      </span>
+                    </div>
+                  ))}
+                </motion.div>
               </div>
             </div>
+
+            {/* Right Column: Condensed Stacked Headline -> glides out cleanly on scroll */}
+            <motion.div
+              style={{ opacity: rightCopyOpacity, x: rightCopyX }}
+              className="lg:col-span-6 space-y-5"
+            >
+              <h1
+                className="text-[64px] sm:text-[86px] lg:text-[98px] font-extrabold uppercase leading-[0.88] tracking-[-0.02em]"
+                style={{ fontFamily: "var(--font-condensed), sans-serif" }}
+              >
+                <span className="block text-white drop-shadow-[0_4px_16px_rgba(82,43,24,0.08)]">
+                  ORDER
+                </span>
+                <span className="block text-[#522B18]">MEETS</span>
+                <span className="block text-[#522B18]">KITCHEN</span>
+              </h1>
+
+              <p className="text-sm sm:text-base leading-relaxed text-[#522B18]/85 max-w-md font-medium">
+                Web App UMKM Resto &amp; Café lengkap: pelanggan pesan langsung
+                dari QR meja, bayar QRIS, notifikasi langsung masuk ke Kasir &amp;
+                Kitchen, lalu stok bahan terpotong otomatis di Admin.
+              </p>
+
+              <svg
+                width="190"
+                height="14"
+                viewBox="0 0 190 14"
+                fill="none"
+                className="text-white"
+              >
+                <path
+                  d="M2 8 Q 22 2, 42 8 T 82 8 T 122 8 T 162 8 T 188 7"
+                  stroke="currentColor"
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                />
+              </svg>
+
+              <div className="pt-2 flex flex-wrap items-center gap-3">
+                <button
+                  onClick={() => jumpToStation("pelanggan")}
+                  className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#522B18] hover:bg-[#3d1f11] text-[#FFFDF9] text-sm font-bold transition-all shadow-[0_12px_30px_rgba(82,43,24,0.28)] cursor-pointer"
+                >
+                  <ArrowRight className="w-4 h-4" />
+                  <span>Coba Order dari Meja</span>
+                </button>
+                <button
+                  onClick={() => jumpToStation("kasir")}
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white/80 hover:bg-white text-[#522B18] text-sm font-bold transition-all cursor-pointer"
+                >
+                  <span>Buka Kasir &amp; Kitchen</span>
+                </button>
+              </div>
+            </motion.div>
           </div>
 
-          {/* Right Column: Condensed Stacked Headline (White + Espresso) + Wavy Underline + Dark Pill CTA */}
-          <div className="lg:col-span-6 space-y-5">
-            <h1
-              className="text-[64px] sm:text-[86px] lg:text-[98px] font-extrabold uppercase leading-[0.88] tracking-[-0.02em]"
-              style={{ fontFamily: "var(--font-condensed), sans-serif" }}
-            >
-              <span className="block text-white drop-shadow-[0_4px_16px_rgba(82,43,24,0.08)]">
-                ORDER
-              </span>
-              <span className="block text-[#522B18]">MEETS</span>
-              <span className="block text-[#522B18]">KITCHEN</span>
-            </h1>
-
-            <p className="text-sm sm:text-base leading-relaxed text-[#522B18]/85 max-w-md font-medium">
-              Web App UMKM Resto &amp; Café lengkap: pelanggan pesan langsung
-              dari QR meja, bayar QRIS, notifikasi langsung masuk ke Kasir &amp;
-              Kitchen, lalu stok bahan terpotong otomatis di Admin.
-            </p>
-
-            {/* Hand-drawn wavy white underline stroke (Juno signature) */}
-            <svg
-              width="190"
-              height="14"
-              viewBox="0 0 190 14"
-              fill="none"
-              className="text-white"
-            >
-              <path
-                d="M2 8 Q 22 2, 42 8 T 82 8 T 122 8 T 162 8 T 188 7"
-                stroke="currentColor"
-                strokeWidth="3.2"
-                strokeLinecap="round"
-              />
-            </svg>
-
-            <div className="pt-2 flex flex-wrap items-center gap-3">
-              <button
-                onClick={() => jumpToStation("pelanggan")}
-                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#522B18] hover:bg-[#3d1f11] text-[#FFFDF9] text-sm font-bold transition-all shadow-[0_12px_30px_rgba(82,43,24,0.28)] cursor-pointer"
-              >
-                <ArrowRight className="w-4 h-4" />
-                <span>Coba Order dari Meja</span>
-              </button>
-              <button
-                onClick={() => jumpToStation("kasir")}
-                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white/80 hover:bg-white text-[#522B18] text-sm font-bold transition-all cursor-pointer"
-              >
-                <span>Buka Kasir &amp; Kitchen</span>
-              </button>
+          {/* Bottom Floating Nav Bar */}
+          <div className="max-w-[1360px] w-full mx-auto flex flex-wrap items-center justify-between gap-4 pt-2">
+            <div className="hidden md:flex items-center gap-2">
+              {["QR", "POS", "KDS"].map((code) => (
+                <span
+                  key={code}
+                  className="w-9 h-9 rounded-full bg-[#522B18] text-[#FDD9C2] text-[10px] font-extrabold flex items-center justify-center"
+                >
+                  {code}
+                </span>
+              ))}
             </div>
-          </div>
-        </div>
 
-        {/* Bottom Floating Nav Bar (Exact Juno Composition) */}
-        <div className="max-w-[1360px] w-full mx-auto flex flex-wrap items-center justify-between gap-4 pt-2">
-          {/* Left: 3 small circular dark-espresso badges */}
-          <div className="hidden md:flex items-center gap-2">
-            {["QR", "POS", "KDS"].map((code) => (
-              <span
-                key={code}
-                className="w-9 h-9 rounded-full bg-[#522B18] text-[#FDD9C2] text-[10px] font-extrabold flex items-center justify-center"
-              >
-                {code}
+            <div className="flex flex-wrap items-center gap-2">
+              {(
+                [
+                  { id: "pelanggan", label: "1. QR Meja" },
+                  { id: "kasir", label: `2. Kasir (${pendingCashierCount})` },
+                  { id: "kitchen", label: `3. Kitchen (${kitchenActiveCount})` },
+                  { id: "admin", label: "4. Admin Stok" },
+                ] as const
+              ).map((btn) => (
+                <button
+                  key={btn.id}
+                  onClick={() => jumpToStation(btn.id)}
+                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                    activeTab === btn.id
+                      ? "bg-[#522B18] text-white"
+                      : "bg-white/55 hover:bg-white/85 text-[#522B18]"
+                  }`}
+                >
+                  {btn.label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              onClick={() => jumpToStation("pelanggan")}
+              className="inline-flex items-center gap-2.5 pl-1.5 pr-5 py-1.5 rounded-full bg-[#FFFDF9] hover:bg-white text-[#522B18] text-xs font-extrabold shadow-sm transition-all cursor-pointer"
+            >
+              <span className="w-7 h-7 rounded-full bg-[#522B18] text-white flex items-center justify-center">
+                <ArrowRight className="w-3.5 h-3.5" />
               </span>
-            ))}
+              <span>Mulai Simulasi</span>
+            </button>
           </div>
-
-          {/* Center: Soft peach/tinted pill role links */}
-          <div className="flex flex-wrap items-center gap-2">
-            {(
-              [
-                { id: "pelanggan", label: "1. QR Meja" },
-                { id: "kasir", label: `2. Kasir (${pendingCashierCount})` },
-                { id: "kitchen", label: `3. Kitchen (${kitchenActiveCount})` },
-                { id: "admin", label: "4. Admin Stok" },
-              ] as const
-            ).map((btn) => (
-              <button
-                key={btn.id}
-                onClick={() => jumpToStation(btn.id)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === btn.id
-                    ? "bg-[#522B18] text-white"
-                    : "bg-white/55 hover:bg-white/85 text-[#522B18]"
-                }`}
-              >
-                {btn.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Right: Light-fill pill button with circular dark-brown arrow badge on left */}
-          <button
-            onClick={() => jumpToStation("pelanggan")}
-            className="inline-flex items-center gap-2.5 pl-1.5 pr-5 py-1.5 rounded-full bg-[#FFFDF9] hover:bg-white text-[#522B18] text-xs font-extrabold shadow-sm transition-all cursor-pointer"
-          >
-            <span className="w-7 h-7 rounded-full bg-[#522B18] text-white flex items-center justify-center">
-              <ArrowRight className="w-3.5 h-3.5" />
-            </span>
-            <span>Mulai Simulasi</span>
-          </button>
         </div>
-      </section>
+      </motion.section>
 
       {/* SECTION 2: WARM CREAM (#FFFDF9) FLAVOR/DISH SHOWCASE + LIVE 4-STATION UMKM POS */}
       <section className="py-20 px-5 sm:px-10 bg-[#FFFDF9]">
