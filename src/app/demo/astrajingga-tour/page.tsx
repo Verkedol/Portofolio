@@ -354,28 +354,28 @@ export default function AstrajinggaTourPage() {
       <Astrajingga3DCanvas sceneIndex={sceneIndex} />
 
       {/* PINNED TOP HEADER BAR */}
-      <header className="relative z-40 px-4 sm:px-8 py-3 bg-[#0D4F2B]/92 backdrop-blur-xl border-b border-white/15 shrink-0">
-        <div className="max-w-[1360px] mx-auto flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+      <header className="relative z-40 px-4 sm:px-8 py-2.5 bg-[#0D4F2B]/92 backdrop-blur-xl border-b border-white/15 shrink-0">
+        <div className="max-w-[1360px] mx-auto flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 shrink-0">
             <Link
               href="/#work"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition-colors whitespace-nowrap"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
               <span>DivergixStudio HQ</span>
             </Link>
-            <span className="hidden md:inline-block text-xs font-extrabold tracking-[0.12em] uppercase text-white pl-2 border-l border-white/20">
+            <span className="hidden xl:inline-block text-xs font-extrabold tracking-[0.12em] uppercase text-white pl-2 border-l border-white/20 whitespace-nowrap">
               PT. ASTRAJINGGA{" "}
               <span className="text-[#FACC15]">CERIA WISATA</span>
             </span>
           </div>
 
-          <div className="hidden lg:flex items-center gap-1.5">
+          <div className="hidden lg:flex items-center gap-1">
             {SCENES.map((s, idx) => (
               <button
                 key={s.id}
                 onClick={() => goToScene(idx)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                   sceneIndex === idx
                     ? "bg-[#FACC15] text-[#0D4F2B]"
                     : "text-emerald-100 hover:text-white hover:bg-white/10"
@@ -386,16 +386,16 @@ export default function AstrajinggaTourPage() {
             ))}
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 text-[11px] font-bold text-emerald-100">
-              <span className="w-2 h-2 rounded-full bg-[#FACC15] animate-pulse" />
-              <span>Scroll Morph · {currentScene.short}/06</span>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 text-[11px] font-bold text-emerald-100 whitespace-nowrap">
+              <span className="w-2 h-2 rounded-full bg-[#FACC15] animate-pulse shrink-0" />
+              <span>{currentScene.short}/06</span>
             </span>
             <button
               onClick={() => goToScene(5)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FACC15] hover:bg-[#fde047] text-[#0D4F2B] text-xs font-extrabold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FACC15] hover:bg-[#fde047] text-[#0D4F2B] text-xs font-extrabold whitespace-nowrap cursor-pointer"
             >
-              <Phone className="w-3.5 h-3.5" />
+              <Phone className="w-3.5 h-3.5 shrink-0" />
               <span>Kontak</span>
             </button>
           </div>
@@ -567,11 +567,11 @@ export default function AstrajinggaTourPage() {
                 initial={{ y: 120, opacity: 0, scale: 0.94 }}
                 animate={{ y: 0, opacity: 1, scale: 1, x: mouse.x * 34 }}
                 transition={{ duration: 0.72, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                className="relative z-20 w-full flex justify-center items-end mt-auto pointer-events-none -mb-12"
+                className="relative z-20 w-full flex justify-center items-end mt-auto pointer-events-none -mb-16"
               >
                 <div
                   aria-hidden="true"
-                  className="absolute -left-[18vw] -right-[18vw] bottom-[-44px] h-[46%] z-0"
+                  className="absolute -left-[18vw] -right-[18vw] bottom-[-64px] h-[52%] z-0"
                   style={{
                     backgroundImage: "url('/images/astrajingga-grass-strip.png')",
                     backgroundRepeat: "repeat-x",
@@ -582,12 +582,12 @@ export default function AstrajinggaTourPage() {
                 <img
                   src="/images/astrajingga-team-fg.png"
                   alt="Tim Gathering Pangalengan"
-                  className="relative z-10 w-full max-w-[1220px] max-h-[44vh] object-contain object-bottom drop-shadow-[0_-8px_24px_rgba(13,79,43,0.28)]"
+                  className="relative z-10 w-full max-w-[1180px] max-h-[39vh] object-contain object-bottom drop-shadow-[0_-8px_24px_rgba(13,79,43,0.28)]"
                 />
               </motion.div>
 
               {/* Layer 4: 3 Tilted Polaroids fly in from BOTTOM-LEFT, BOTTOM-CENTER, BOTTOM-RIGHT */}
-              <div className="relative z-30 w-full pb-2">
+              <div className="relative z-30 w-full pb-4">
                 <div className="hidden sm:flex items-center justify-center gap-5 px-6">
                   {POLAROIDS.map((pol, idx) => (
                     <motion.button
