@@ -342,17 +342,17 @@ export default function AstrajinggaTourPage() {
             style={{ y: signpostY }}
             animate={{ x: mouse.x * 26 }}
             transition={{ type: "spring", stiffness: 130, damping: 20 }}
-            className="hidden lg:flex flex-col items-start absolute left-6 xl:left-10 bottom-[190px] z-20 pointer-events-none select-none"
+            className="hidden lg:flex flex-col items-start absolute left-4 xl:left-8 top-[23%] z-30 pointer-events-none select-none"
           >
-            <div className="relative pl-3">
+            <div className="relative pl-2">
               {/* Timber Post */}
-              <div className="absolute left-12 top-0 bottom-[-90px] w-4 rounded-t-md bg-gradient-to-r from-[#5C3317] via-[#7A4622] to-[#4A2710] shadow-lg" />
-              <div className="relative z-10 space-y-1.5">
+              <div className="absolute left-10 top-0 bottom-[-140px] w-3.5 rounded-t-md bg-gradient-to-r from-[#5C3317] via-[#7A4622] to-[#4A2710] shadow-lg" />
+              <div className="relative z-10 space-y-1">
                 {SIGNPOST_BOARDS.map((b) => (
                   <div
                     key={b.label}
                     style={{ transform: `rotate(${b.rot}deg)` }}
-                    className="px-4 py-1.5 bg-gradient-to-r from-[#7B4725] to-[#5E3418] border border-[#9E653E]/50 text-[#FFFDF5] text-xs font-extrabold tracking-[0.14em] uppercase shadow-[0_6px_16px_rgba(0,0,0,0.35)] rounded-sm"
+                    className="px-3.5 py-1 bg-gradient-to-r from-[#7B4725] to-[#5E3418] border border-[#9E653E]/50 text-[#FFFDF5] text-[11px] font-extrabold tracking-[0.12em] uppercase shadow-[0_6px_16px_rgba(0,0,0,0.35)] rounded-sm whitespace-nowrap"
                   >
                     {b.label}
                   </div>
@@ -366,12 +366,12 @@ export default function AstrajinggaTourPage() {
             style={{ y: teamY, scale: teamScale }}
             animate={{ x: mouse.x * 36 }}
             transition={{ type: "spring", stiffness: 130, damping: 20 }}
-            className="relative z-20 w-full flex justify-center items-end mt-auto pointer-events-none select-none"
+            className="relative z-20 w-full flex justify-center items-end mt-auto pointer-events-none select-none -mb-8"
           >
             <img
               src="/images/astrajingga-team-fg.png"
               alt="Tim Gathering Pangalengan Bersama Astrajingga Tour"
-              className="w-[106%] max-w-[1220px] h-auto object-contain object-bottom drop-shadow-[0_-8px_24px_rgba(13,79,43,0.28)] translate-y-10 sm:translate-y-12"
+              className="w-[104%] max-w-[1160px] max-h-[45vh] object-contain object-bottom drop-shadow-[0_-8px_24px_rgba(13,79,43,0.28)]"
             />
           </motion.div>
 
@@ -382,7 +382,7 @@ export default function AstrajinggaTourPage() {
               style={{ y: polaroidY }}
               animate={{ x: mouse.x * 42 }}
               transition={{ type: "spring", stiffness: 140, damping: 22 }}
-              className="hidden sm:flex items-center justify-center gap-5 -mb-10 px-6 relative z-30"
+              className="hidden sm:flex items-center justify-center gap-5 -mb-7 px-6 relative z-30"
             >
               {POLAROIDS.map((pol) => (
                 <motion.a
@@ -390,16 +390,16 @@ export default function AstrajinggaTourPage() {
                   href="#paket"
                   whileHover={{ scale: 1.08, rotate: 0, y: -8 }}
                   style={{ rotate: `${pol.rot}deg` }}
-                  className="w-40 md:w-48 p-2 pb-3 bg-white rounded-md shadow-[0_18px_38px_rgba(0,0,0,0.35)] border border-slate-200 transition-shadow hover:shadow-[0_24px_50px_rgba(0,0,0,0.45)]"
+                  className="w-36 md:w-44 p-1.5 pb-2.5 bg-white rounded-md shadow-[0_18px_38px_rgba(0,0,0,0.35)] border border-slate-200 transition-shadow hover:shadow-[0_24px_50px_rgba(0,0,0,0.45)]"
                 >
-                  <div className="h-24 md:h-28 w-full overflow-hidden rounded-sm">
+                  <div className="h-20 md:h-24 w-full overflow-hidden rounded-sm">
                     <img
                       src={pol.src}
                       alt={pol.caption}
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <p className="text-[10px] font-bold text-[#0D4F2B] text-center mt-1.5 tracking-tight">
+                  <p className="text-[10px] font-bold text-[#0D4F2B] text-center mt-1 tracking-tight">
                     {pol.caption}
                   </p>
                 </motion.a>
@@ -407,7 +407,7 @@ export default function AstrajinggaTourPage() {
             </motion.div>
 
             {/* Exact Catalog Golden-Yellow + Forest-Emerald Bottom Wave Banner */}
-            <div className="relative bg-[#0D4F2B] pt-7 pb-4 px-5 sm:px-10 border-t-[6px] border-[#FACC15] shadow-[0_-16px_40px_rgba(13,79,43,0.4)]">
+            <div className="relative bg-[#0D4F2B] pt-8 pb-3.5 px-5 sm:px-10 border-t-[6px] border-[#FACC15] shadow-[0_-16px_40px_rgba(13,79,43,0.45)]">
               <div className="max-w-[1360px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
                 {/* Left: Start Bandung & Jabodetabek Badge */}
                 <div className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-white text-[#0D4F2B] shadow-md">
