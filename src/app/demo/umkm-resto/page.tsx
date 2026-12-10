@@ -677,8 +677,12 @@ export default function UmkmRestoDemoPage() {
                 </h1>
 
                 <p className="text-sm sm:text-base leading-relaxed text-[#522B18]/85 max-w-md font-medium">
-                  Scroll ke bawah untuk **morph langsung** ke tiap station (QR
-                  Meja → Kasir POS → Kitchen → Admin Stok) tanpa pindah halaman!
+                  Scroll ke bawah untuk{" "}
+                  <strong className="font-extrabold text-[#522B18]">
+                    morph langsung
+                  </strong>{" "}
+                  ke tiap station (QR Meja → Kasir POS → Kitchen → Admin Stok)
+                  tanpa pindah halaman!
                 </p>
 
                 <svg width="180" height="12" viewBox="0 0 190 14" fill="none" className="text-white">
