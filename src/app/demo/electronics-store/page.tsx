@@ -2,103 +2,92 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import {
-  ArrowLeft,
-  Laptop,
-  Smartphone,
-  Headphones,
-  Watch,
-  Keyboard,
-  Monitor,
-  Scale,
-  ShoppingBag,
-  Phone,
-  ShieldCheck,
-  Zap,
-  Check,
-} from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
-interface Gadget {
+interface HardwareItem {
   id: string;
+  num: string;
   name: string;
-  category: "Laptop" | "Phone" | "Audio" | "Desk";
+  category: "Audio" | "Computing" | "Mobile" | "Desk";
   price: number;
-  chip: string;
-  display: string;
+  specLine: string;
   battery: string;
   warranty: string;
-  icon: React.ComponentType<{ className?: string }>;
-  featured?: boolean;
+  image: string;
 }
 
-const GADGETS: Gadget[] = [
+const HARDWARE: HardwareItem[] = [
   {
-    id: "e1",
-    name: "AeroBook Pro 14 OLED",
-    category: "Laptop",
-    price: 22999000,
-    chip: "M-Core 12C · 32GB Unified",
-    display: '14.2" 3K 120Hz OLED',
-    battery: "20 Jam Video",
-    warranty: "2 Thn Resmi",
-    icon: Laptop,
-    featured: true,
-  },
-  {
-    id: "e2",
-    name: "TitanPhone 16 Ultra 512GB",
-    category: "Phone",
-    price: 18499000,
-    chip: "Snapdragon Elite · 16GB",
-    display: '6.8" LTPO 120Hz · 3000 nits',
-    battery: "5500 mAh · 100W",
-    warranty: "2 Thn Resmi",
-    icon: Smartphone,
-  },
-  {
-    id: "e3",
-    name: "Pulse Studio ANC Pro",
+    id: "h1",
+    num: "N.01",
+    name: "ORVEL Studio ANC One",
     category: "Audio",
     price: 4299000,
-    chip: "Dual Spatial DSP",
-    display: "40mm Titanium Driver",
-    battery: "55 Jam ANC On",
-    warranty: "1 Thn Replace",
-    icon: Headphones,
+    specLine: "40MM TITANIUM · SPATIAL LOSSLESS",
+    battery: "40H POWER",
+    warranty: "2YR OFFICIAL",
+    image:
+      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80",
   },
   {
-    id: "e4",
-    name: "VisionWatch Ultra Ti",
-    category: "Phone",
+    id: "h2",
+    num: "N.02",
+    name: "AeroBook 14 OLED M-Pro",
+    category: "Computing",
+    price: 22999000,
+    specLine: "32GB UNIFIED · 3K 120HZ OLED",
+    battery: "20H ENDURANCE",
+    warranty: "2YR OFFICIAL",
+    image:
+      "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    id: "h3",
+    num: "N.03",
+    name: "TitanPhone 16 Pro 512GB",
+    category: "Mobile",
+    price: 18499000,
+    specLine: "GRADE-5 TITANIUM · 200MP OPTICS",
+    battery: "100W CHARGE",
+    warranty: "2YR IMEI",
+    image:
+      "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    id: "h4",
+    num: "N.04",
+    name: "VisionWatch Ultra 49mm",
+    category: "Mobile",
     price: 9499000,
-    chip: "Dual-Freq GPS + ECG",
-    display: "Sapphire Crystal 49mm",
-    battery: "72 Jam Endurance",
-    warranty: "2 Thn Resmi",
-    icon: Watch,
+    specLine: "SAPPHIRE CRYSTAL · DUAL-FREQ GPS",
+    battery: "72H POWER",
+    warranty: "2YR OFFICIAL",
+    image:
+      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80",
   },
   {
-    id: "e5",
-    name: "Chrono 75% Mechanical CNC",
+    id: "h5",
+    num: "N.05",
+    name: "Chrono 75% CNC Keyboard",
     category: "Desk",
     price: 2499000,
-    chip: "QMK / VIA · Tri-Mode 8KHz",
-    display: "Anodized Aluminum 6063",
-    battery: "4000 mAh · 180 Jam",
-    warranty: "1 Thn Resmi",
-    icon: Keyboard,
+    specLine: "6063 ALUMINUM · 8KHZ WIRELESS",
+    battery: "180H POWER",
+    warranty: "1YR REPLACE",
+    image:
+      "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=900&q=80",
   },
   {
-    id: "e6",
-    name: "ApexView 32\" 4K QD-OLED",
+    id: "h6",
+    num: "N.06",
+    name: "ApexView 32\" Reference Display",
     category: "Desk",
     price: 14999000,
-    chip: "0.03ms GTG · 240Hz",
-    display: "99% DCI-P3 · TrueBlack 400",
-    battery: "USB-C 90W PD Hub",
-    warranty: "3 Thn Burn-In",
-    icon: Monitor,
+    specLine: "4K QD-OLED · 99% DCI-P3",
+    battery: "90W USB-C HUB",
+    warranty: "3YR BURN-IN",
+    image:
+      "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=900&q=80",
   },
 ];
 
@@ -111,13 +100,15 @@ function formatIDR(n: number) {
 }
 
 export default function ElectronicsStoreDemoPage() {
-  const [cat, setCat] = useState<string>("All");
-  const [tenor, setTenor] = useState<1 | 3 | 6 | 12>(12);
-  const [compareIds, setCompareIds] = useState<string[]>(["e1", "e2"]);
-  const [cartIds, setCartIds] = useState<string[]>(["e1"]);
+  const [tenor, setTenor] = useState<1 | 6 | 12>(12);
+  const [compareIds, setCompareIds] = useState<string[]>(["h1", "h2"]);
+  const [bagIds, setBagIds] = useState<string[]>(["h1"]);
 
-  const visible =
-    cat === "All" ? GADGETS : GADGETS.filter((g) => g.category === cat);
+  const toggleBag = (id: string) => {
+    setBagIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
 
   const toggleCompare = (id: string) => {
     setCompareIds((prev) =>
@@ -129,282 +120,268 @@ export default function ElectronicsStoreDemoPage() {
     );
   };
 
-  const toggleCart = (id: string) => {
-    setCartIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    );
-  };
+  const bagItems = HARDWARE.filter((h) => bagIds.includes(h.id));
+  const bagTotal = bagItems.reduce((s, h) => s + h.price, 0);
+  const compareItems = HARDWARE.filter((h) => compareIds.includes(h.id));
 
-  const compareDevices = compareIds
-    .map((id) => GADGETS.find((g) => g.id === id))
-    .filter(Boolean) as Gadget[];
-
-  const cartDevices = cartIds
-    .map((id) => GADGETS.find((g) => g.id === id))
-    .filter(Boolean) as Gadget[];
-  const cartTotal = cartDevices.reduce((s, g) => s + g.price, 0);
-
-  const waText = `Halo VOLTIX LABS, saya ingin order (${
-    tenor === 1 ? "Cash / QRIS" : `Cicilan 0% ${tenor} Bulan`
-  }):\n${cartDevices
-    .map((g) => `- ${g.name} (${formatIDR(g.price)})`)
-    .join("\n")}\nTotal: ${formatIDR(cartTotal)}`;
+  const waOrder = `Halo VOLTIX® Hardware Lab, saya ingin order (${
+    tenor === 1 ? "Cash" : `Cicilan 0% ${tenor} Bln`
+  }):\n${bagItems
+    .map((i) => `- ${i.num} ${i.name} (${formatIDR(i.price)})`)
+    .join("\n")}\nTotal: ${formatIDR(bagTotal)}`;
 
   return (
-    <div className="min-h-screen bg-[#000000] text-white selection:bg-[#A3E635]/30">
-      {/* Stark Industrial Black + Acid Lime Header */}
-      <header className="sticky top-0 z-40 bg-black/90 backdrop-blur-xl border-b border-white/10 px-5 sm:px-10 py-4">
-        <div className="max-w-[1380px] mx-auto flex items-center justify-between gap-4">
-          <Link
-            href="/#work"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/12 text-xs font-mono text-zinc-300"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>DIVERGIX_HQ</span>
-          </Link>
+    <div className="min-h-screen bg-[#E4E2DD] text-[#141414] selection:bg-[#7C3AED] selection:text-white">
+      {/* ORVEL HEADPHONES STYLE: SWISS MICRO-COLUMNAR DIRECTORY NAVBAR (NO GENERIC BAR!) */}
+      <header className="px-6 sm:px-12 pt-6 pb-8 border-b border-[#141414]/12">
+        <div className="max-w-[1440px] mx-auto grid grid-cols-2 sm:grid-cols-5 gap-6 text-[10px] font-mono uppercase tracking-[0.14em] leading-relaxed">
+          <div className="space-y-0.5">
+            <Link
+              href="/#work"
+              className="inline-flex items-center gap-1.5 font-bold hover:text-[#7C3AED]"
+            >
+              <ArrowLeft className="w-3 h-3" />
+              <span>Divergix HQ</span>
+            </Link>
+            <p className="text-[#141414]/50">SYS.04 — 2026</p>
+          </div>
 
-          <span className="text-lg font-mono font-bold tracking-[0.26em] text-white">
-            VOLTIX<span className="text-[#A3E635]">.LABS</span>
-          </span>
+          <div className="hidden sm:block space-y-0.5 text-[#141414]/70">
+            <a href="#devices" className="block hover:text-[#141414]">
+              Audio / Computing
+            </a>
+            <a href="#compare" className="block hover:text-[#141414]">
+              Spec Matrix
+            </a>
+          </div>
 
-          <a
-            href="#voltix-checkout"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#A3E635] text-black text-xs font-mono font-extrabold"
-          >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            <span>BAG [{cartDevices.length}]</span>
-          </a>
-        </div>
-      </header>
+          <div className="hidden sm:block space-y-0.5 text-[#141414]/70">
+            <p>IMEI Verified</p>
+            <p>0% Installment</p>
+          </div>
 
-      {/* APPLE/NOTHING-STYLE BENTO HERO */}
-      <section className="max-w-[1380px] mx-auto px-5 sm:px-10 pt-10 pb-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          {/* Giant Primary Bento Card */}
-          <div className="lg:col-span-8 rounded-3xl p-7 sm:p-10 bg-[#0D0D10] border border-white/10 flex flex-col justify-between gap-8 relative overflow-hidden">
-            <div
-              className="absolute -right-24 -top-24 w-96 h-96 rounded-full blur-3xl opacity-20 pointer-events-none"
-              style={{ background: "#A3E635" }}
-            />
-            <div className="relative z-10 space-y-4">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#A3E635]/15 border border-[#A3E635]/40 text-[11px] font-mono text-[#A3E635]">
-                <Zap className="w-3.5 h-3.5" />
-                AUTHORIZED FLAGSHIP TECH STORE · 0% INSTALLMENT
-              </span>
-              <h1 className="text-4xl sm:text-6xl font-bold tracking-[-0.04em] leading-[1.0]">
-                Precision Hardware.
-                <span className="block text-zinc-500">Zero Compromise.</span>
-              </h1>
-              <p className="text-sm text-zinc-400 max-w-xl leading-relaxed">
-                Galeri gadget flagship bergaransi resmi dengan fitur{" "}
-                <strong className="text-white">Compare Side-by-Side</strong> dan
-                simulasi cicilan 0% langsung di setiap kartu produk.
-              </p>
-            </div>
-
-            {/* Interactive 0% Installment Tenor Switcher */}
-            <div className="relative z-10 flex flex-wrap items-center gap-2">
-              <span className="text-xs font-mono text-zinc-400 mr-2">
-                SIMULASI CICILAN 0%:
-              </span>
-              {([1, 3, 6, 12] as const).map((m) => (
+          <div className="hidden sm:block space-y-0.5">
+            <span className="text-[#141414]/50 block">Plan Mode</span>
+            <div className="flex gap-2">
+              {([1, 6, 12] as const).map((m) => (
                 <button
                   key={m}
                   onClick={() => setTenor(m)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                  className={`cursor-pointer ${
                     tenor === m
-                      ? "bg-[#A3E635] text-black"
-                      : "bg-white/[0.06] text-zinc-300 hover:bg-white/12"
+                      ? "text-[#7C3AED] font-bold underline"
+                      : "text-[#141414]/60"
                   }`}
                 >
-                  {m === 1 ? "CASH" : `${m} BLN (0%)`}
+                  {m === 1 ? "CASH" : `${m}M`}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Right Stacked Bento Tiles */}
-          <div className="lg:col-span-4 grid grid-rows-2 gap-4">
-            <div className="rounded-3xl p-6 bg-[#111216] border border-white/10 flex flex-col justify-between">
-              <span className="text-[10px] font-mono text-[#A3E635] uppercase">
-                IMEI &amp; SERIAL VERIFIED
-              </span>
-              <div>
-                <p className="text-3xl font-bold tracking-tight">100% Resmi</p>
-                <p className="text-xs text-zinc-400 mt-1">
-                  Garansi resmi Indonesia 1–3 tahun + segel tamper-proof.
-                </p>
-              </div>
+          <div className="text-right space-y-0.5">
+            <a
+              href="#voltix-bag"
+              className="font-bold hover:text-[#7C3AED] transition-colors"
+            >
+              Cart ({bagItems.length})
+            </a>
+            <p className="text-[#7C3AED] font-bold">{formatIDR(bagTotal)}</p>
+          </div>
+        </div>
+      </header>
+
+      {/* ORVEL EDITORIAL HERO: MONOCHROME PHOTOGRAPHY + SINGLE SELECTIVE VIOLET GLOW + CORNER SPECS */}
+      <section className="max-w-[1440px] mx-auto px-6 sm:px-12 py-10">
+        <div className="relative min-h-[68vh] grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          {/* Left Dramatic Monochrome Hardware Hero Frame with Selective Violet Aura */}
+          <div className="lg:col-span-7 relative overflow-hidden bg-[#161618] min-h-[420px]">
+            <img
+              src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1400&q=85"
+              alt="Voltix Acoustic & Flagship Hardware"
+              className="w-full h-full object-cover grayscale contrast-125 brightness-90"
+            />
+            {/* Single selective electric violet glow (ORVEL signature!) */}
+            <div
+              aria-hidden="true"
+              className="absolute left-[46%] top-[44%] w-40 h-40 -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl opacity-75 mix-blend-screen pointer-events-none"
+              style={{
+                background:
+                  "radial-gradient(circle, #C084FC 0%, #7C3AED 45%, transparent 75%)",
+              }}
+            />
+            <span className="absolute top-5 left-5 text-[10px] font-mono uppercase tracking-[0.2em] text-white/75">
+              ACTIVE NOISE · 40H POWER
+            </span>
+            <span className="absolute bottom-5 left-5 text-[10px] font-mono uppercase tracking-[0.2em] text-white/75">
+              N.01 — STUDIO ACOUSTICS
+            </span>
+          </div>
+
+          {/* Right Swiss Typographic Column */}
+          <div className="lg:col-span-5 flex flex-col justify-between py-2">
+            <div className="lg:text-right">
+              <h1 className="text-[56px] sm:text-[82px] lg:text-[96px] font-bold tracking-[-0.05em] leading-[0.88] text-[#141414]">
+                VOLTIX<span className="text-[#7C3AED] align-top text-3xl">®</span>
+              </h1>
+              <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#141414]/60 mt-4">
+                FLAGSHIP ELECTRONICS · AUTHORIZED INDONESIA
+              </p>
             </div>
-            <div className="rounded-3xl p-6 bg-[#A3E635] text-black flex flex-col justify-between">
-              <span className="text-[10px] font-mono font-bold uppercase">
-                INSTANT TRADE-IN
-              </span>
-              <div>
-                <p className="text-3xl font-black tracking-tight">
-                  Tukar Tambah
-                </p>
-                <p className="text-xs font-semibold text-black/75 mt-1">
-                  Potong harga langsung dari perangkat lama Anda dalam 5 menit.
-                </p>
+
+            <div className="space-y-6 mt-12 lg:mt-0">
+              <p className="text-sm sm:text-base leading-relaxed text-[#141414]/80 max-w-md lg:ml-auto lg:text-right">
+                Engineered tools for creators and engineers. Every device ships
+                with verified Indonesian IMEI warranty, instant trade-in, and 0%
+                installments up to 12 months.
+              </p>
+              <div className="flex flex-wrap lg:justify-end gap-3">
+                <a
+                  href="#devices"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#141414] hover:bg-[#7C3AED] text-white text-[11px] font-mono uppercase tracking-[0.2em] transition-colors"
+                >
+                  <span>Index 06 Devices</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* GADGET GALLERY (6 DEVICES WITH COMPARE & CICILAN) */}
-      <section className="max-w-[1380px] mx-auto px-5 sm:px-10 py-8">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
-            Product Gallery{" "}
-            <span className="text-zinc-500 font-mono text-lg">
-              [{visible.length}]
-            </span>
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {["All", "Laptop", "Phone", "Audio", "Desk"].map((c) => (
-              <button
-                key={c}
-                onClick={() => setCat(c)}
-                className={`px-4 py-1.5 rounded-lg text-xs font-mono font-bold cursor-pointer ${
-                  cat === c
-                    ? "bg-white text-black"
-                    : "bg-white/[0.06] text-zinc-400 hover:text-white"
-                }`}
-              >
-                {c}
-              </button>
-            ))}
+      {/* SWISS HAIRLINE 6-DEVICE PHOTOGRAPHY GALLERY */}
+      <section
+        id="devices"
+        className="max-w-[1440px] mx-auto px-6 sm:px-12 py-16 border-t border-[#141414]/15"
+      >
+        <div className="flex items-end justify-between gap-4 mb-10">
+          <div>
+            <p className="text-[10px] font-mono uppercase tracking-[0.24em] text-[#7C3AED] font-bold">
+              Hardware Index · 2026
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] mt-1">
+              Selected Devices
+            </h2>
           </div>
+          <p className="text-[11px] font-mono uppercase text-[#141414]/55">
+            {tenor === 1 ? "Cash Pricing" : `Showing 0% / ${tenor} Mo`}
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {visible.map((g) => {
-            const Icon = g.icon;
-            const inCompare = compareIds.includes(g.id);
-            const inCart = cartIds.includes(g.id);
-            const monthly = Math.round(g.price / tenor);
-
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-[#141414]/15">
+          {HARDWARE.map((item) => {
+            const inBag = bagIds.includes(item.id);
+            const inCompare = compareIds.includes(item.id);
             return (
-              <motion.div
-                key={g.id}
-                whileHover={{ y: -4 }}
-                className="rounded-3xl p-6 bg-[#0D0D10] border border-white/10 hover:border-[#A3E635]/50 transition-all flex flex-col justify-between gap-5"
+              <article
+                key={item.id}
+                className="group border-r border-b border-[#141414]/15 p-6 bg-[#E4E2DD] hover:bg-[#ECEAE5] transition-colors flex flex-col justify-between gap-5"
               >
                 <div>
-                  <div className="h-44 rounded-2xl bg-gradient-to-br from-[#18181D] to-[#08080A] border border-white/[0.08] flex flex-col items-center justify-center relative mb-5">
-                    <Icon className="w-16 h-16 text-zinc-200 drop-shadow-[0_0_24px_rgba(163,230,53,0.22)]" />
-                    <span className="absolute top-3 left-3 text-[10px] font-mono text-zinc-400 uppercase">
-                      {g.category}
+                  <div className="flex items-center justify-between text-[10px] font-mono text-[#141414]/60 mb-4">
+                    <span>
+                      {item.num} · {item.category}
                     </span>
                     <button
-                      onClick={() => toggleCompare(g.id)}
-                      className={`absolute top-3 right-3 px-2.5 py-1 rounded-md text-[10px] font-mono font-bold cursor-pointer transition-colors ${
+                      onClick={() => toggleCompare(item.id)}
+                      className={`uppercase cursor-pointer ${
                         inCompare
-                          ? "bg-[#A3E635] text-black"
-                          : "bg-white/10 text-zinc-300 hover:bg-white/20"
+                          ? "text-[#7C3AED] font-bold underline"
+                          : "hover:text-[#141414]"
                       }`}
                     >
-                      {inCompare ? "✓ COMPARING" : "+ COMPARE"}
+                      {inCompare ? "Comparing" : "+ Compare"}
                     </button>
                   </div>
 
-                  <h3 className="text-xl font-bold">{g.name}</h3>
-                  <div className="mt-3 space-y-1 text-xs font-mono text-zinc-400">
-                    <p>CPU: {g.chip}</p>
-                    <p>DSP: {g.display}</p>
-                    <p>PWR: {g.battery}</p>
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#161618] mb-5">
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="w-full h-full object-cover grayscale-[35%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
+                    />
                   </div>
+
+                  <h3 className="text-xl font-semibold tracking-tight">
+                    {item.name}
+                  </h3>
+                  <p className="text-[11px] font-mono text-[#141414]/60 mt-1">
+                    {item.specLine}
+                  </p>
                 </div>
 
-                <div className="pt-4 border-t border-white/10 space-y-3">
+                <div className="pt-4 border-t border-[#141414]/12 flex items-end justify-between gap-2">
                   <div>
-                    <p className="text-xl font-bold text-white">
-                      {formatIDR(g.price)}
+                    <p className="text-base font-mono font-bold">
+                      {formatIDR(item.price)}
                     </p>
                     {tenor > 1 && (
-                      <p className="text-xs font-mono text-[#A3E635]">
-                        Cicilan 0%: {formatIDR(monthly)} / bln × {tenor}
+                      <p className="text-[10px] font-mono text-[#7C3AED]">
+                        {formatIDR(Math.round(item.price / tenor))} / mo ×{" "}
+                        {tenor}
                       </p>
                     )}
                   </div>
                   <button
-                    onClick={() => toggleCart(g.id)}
-                    className={`w-full py-3 rounded-xl text-xs font-mono font-extrabold cursor-pointer transition-colors ${
-                      inCart
-                        ? "bg-[#A3E635] text-black"
-                        : "bg-white text-black hover:bg-[#A3E635]"
+                    onClick={() => toggleBag(item.id)}
+                    className={`px-4 py-2 text-[10px] font-mono uppercase tracking-[0.16em] cursor-pointer transition-colors ${
+                      inBag
+                        ? "bg-[#7C3AED] text-white"
+                        : "bg-[#141414] text-white hover:bg-[#7C3AED]"
                     }`}
                   >
-                    {inCart ? "✓ ADDED TO BAG" : "+ ADD TO BAG"}
+                    {inBag ? "Selected" : "Add"}
                   </button>
                 </div>
-              </motion.div>
+              </article>
             );
           })}
         </div>
       </section>
 
-      {/* SIDE-BY-SIDE SPEC COMPARISON TABLE */}
-      {compareDevices.length > 0 && (
-        <section className="max-w-[1380px] mx-auto px-5 sm:px-10 py-10">
-          <div className="rounded-3xl p-6 sm:p-8 bg-[#0D0D10] border border-[#A3E635]/30 space-y-5">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 text-xs font-mono font-bold text-[#A3E635] uppercase">
-                <Scale className="w-4 h-4" />
-                <span>Side-by-Side Spec Comparison (Pilih Hingga 2 Produk)</span>
-              </span>
+      {/* MINIMAL SPEC COMPARE + CHECKOUT BAR */}
+      <section
+        id="compare"
+        className="max-w-[1440px] mx-auto px-6 sm:px-12 pb-16 space-y-8"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-[#141414]/15 pt-10">
+          {compareItems.map((d) => (
+            <div key={d.id} className="space-y-2 font-mono text-xs">
+              <p className="text-[10px] text-[#7C3AED] font-bold">
+                COMPARE · {d.num}
+              </p>
+              <p className="text-lg font-sans font-semibold">{d.name}</p>
+              <p className="text-[#141414]/70">{d.specLine}</p>
+              <p className="text-[#141414]/70">
+                {d.battery} · {d.warranty}
+              </p>
+              <p className="font-bold">{formatIDR(d.price)}</p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {compareDevices.map((d) => (
-                <div
-                  key={d.id}
-                  className="p-5 rounded-2xl bg-black border border-white/10 space-y-2 text-xs font-mono"
-                >
-                  <p className="text-base font-sans font-bold text-white">
-                    {d.name}
-                  </p>
-                  <p className="text-[#A3E635] font-bold">
-                    {formatIDR(d.price)}
-                  </p>
-                  <div className="pt-2 border-t border-white/10 space-y-1 text-zinc-400">
-                    <p>Chipset: {d.chip}</p>
-                    <p>Display: {d.display}</p>
-                    <p>Battery: {d.battery}</p>
-                    <p>Warranty: {d.warranty}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+          ))}
+        </div>
 
-      {/* CHECKOUT FOOTER */}
-      <footer id="voltix-checkout" className="max-w-[1380px] mx-auto px-5 sm:px-10 py-10">
-        <div className="rounded-3xl p-6 sm:p-8 bg-[#111216] border border-white/15 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="space-y-1">
-            <p className="text-xs font-mono text-[#A3E635] flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4" />
-              <span>
-                {cartDevices.length} Unit Dipilih ·{" "}
-                {tenor === 1 ? "Cash" : `Cicilan 0% ${tenor} Bulan`}
-              </span>
+        <div
+          id="voltix-bag"
+          className="p-6 sm:p-8 bg-[#141414] text-[#E4E2DD] flex flex-col sm:flex-row items-center justify-between gap-5"
+        >
+          <div className="font-mono">
+            <p className="text-[10px] uppercase tracking-[0.22em] text-[#C084FC]">
+              Voltix Order Sheet ({bagItems.length} Devices)
             </p>
-            <p className="text-3xl font-bold">{formatIDR(cartTotal)}</p>
+            <p className="text-2xl sm:text-3xl font-bold mt-1">
+              {formatIDR(bagTotal)}
+            </p>
           </div>
           <a
-            href={`https://wa.me/6283177037431?text=${encodeURIComponent(waText)}`}
+            href={`https://wa.me/6283177037431?text=${encodeURIComponent(waOrder)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-[#A3E635] hover:bg-white text-black text-xs font-mono font-black transition-colors"
+            className="px-7 py-3.5 bg-[#7C3AED] hover:bg-white hover:text-[#141414] text-white text-[11px] font-mono uppercase tracking-[0.2em] font-bold transition-colors"
           >
-            <Phone className="w-4 h-4" />
-            <span>ORDER VIA VOLTIX CONCIERGE WA</span>
+            Reserve via WhatsApp →
           </a>
         </div>
-      </footer>
+      </section>
     </div>
   );
 }

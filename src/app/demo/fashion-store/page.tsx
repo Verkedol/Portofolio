@@ -3,125 +3,123 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  ArrowLeft,
-  ShoppingBag,
-  X,
-  Plus,
-  Minus,
-  Sparkles,
-  Check,
-  Phone,
-  SlidersHorizontal,
-} from "lucide-react";
+import { ArrowLeft, X, Plus, Minus, ArrowUpRight } from "lucide-react";
 
 interface Garment {
   id: string;
+  code: string;
   name: string;
-  category: "Outerwear" | "Tops" | "Bottoms" | "Knitwear";
+  category: "Outerwear" | "Tailoring" | "Knitwear" | "Dresses";
   price: number;
   material: string;
-  colors: { name: string; hex: string }[];
+  image: string;
   sizes: string[];
-  aspect: string;
-  tag?: string;
-  bgGradient: string;
-  usePhoto?: boolean;
+  colorName: string;
 }
+
+const ACCORDION_SLICES = [
+  {
+    title: "Linen Drape",
+    note: "Raw Belgian weave",
+    image: "/images/demo-fashion.jpg",
+  },
+  {
+    title: "Silk Bias",
+    note: "Evening fluidity",
+    image:
+      "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    title: "Atelier Coat",
+    note: "Structured shoulder",
+    image:
+      "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    title: "Monochrome",
+    note: "Quiet minimalism",
+    image:
+      "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    title: "Fine Knit",
+    note: "Merino texture",
+    image:
+      "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80",
+  },
+];
 
 const GARMENTS: Garment[] = [
   {
     id: "g1",
+    code: "VL—01",
     name: "Sand Belgian Linen Blazer",
     category: "Outerwear",
     price: 689000,
-    material: "100% Belgian Linen · Relaxed Double-Breasted",
-    colors: [
-      { name: "Raw Sand", hex: "#D6C5B3" },
-      { name: "Espresso", hex: "#3D2B1F" },
-      { name: "Ivory", hex: "#F5F0E6" },
-    ],
+    material: "100% Belgian Linen · Unlined",
+    colorName: "Raw Sand",
     sizes: ["S", "M", "L", "XL"],
-    aspect: "h-80",
-    tag: "Editorial Cover",
-    bgGradient: "from-[#E8DEC8] to-[#D6C5B3]",
-    usePhoto: true,
+    image: "/images/demo-fashion.jpg",
   },
   {
     id: "g2",
-    name: "Ivory Architectural Poplin Shirt",
-    category: "Tops",
-    price: 349000,
-    material: "Organic Cotton Poplin 40s · Crisp Collar",
-    colors: [
-      { name: "Chalk White", hex: "#F8F6F2" },
-      { name: "Slate Blue", hex: "#94A3B8" },
-      { name: "Oat", hex: "#E5D9C5" },
-    ],
-    sizes: ["XS", "S", "M", "L"],
-    aspect: "h-64",
-    tag: "New Arrival",
-    bgGradient: "from-[#F6F3EC] to-[#E6DFD3]",
+    code: "VL—02",
+    name: "Atelier Double-Breasted Trench",
+    category: "Outerwear",
+    price: 949000,
+    material: "Water-Repellent Cotton Gabardine",
+    colorName: "Warm Taupe",
+    sizes: ["S", "M", "L"],
+    image:
+      "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&q=80",
   },
   {
     id: "g3",
-    name: "Espresso Double-Pleat Wide Trouser",
-    category: "Bottoms",
-    price: 459000,
-    material: "Japanese Tencel Twill · Fluid Drape",
-    colors: [
-      { name: "Espresso", hex: "#3A281E" },
-      { name: "Charcoal", hex: "#262626" },
-      { name: "Khaki", hex: "#B5A189" },
-    ],
-    sizes: ["S", "M", "L", "XL"],
-    aspect: "h-72",
-    bgGradient: "from-[#3D322C] to-[#231C18]",
+    code: "VL—03",
+    name: "Ivory Relaxed Silk Poplin Shirt",
+    category: "Tailoring",
+    price: 389000,
+    material: "Mulberry Silk & Organic Cotton",
+    colorName: "Chalk Ivory",
+    sizes: ["XS", "S", "M", "L"],
+    image:
+      "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80",
   },
   {
     id: "g4",
-    name: "Terracotta Fine Merino Cardigan",
+    code: "VL—04",
+    name: "Oxblood Ribbed Merino Knit",
     category: "Knitwear",
-    price: 429000,
-    material: "Extra-Fine Merino Blend · Horn Buttons",
-    colors: [
-      { name: "Terracotta", hex: "#9A3412" },
-      { name: "Cream", hex: "#EFE7DA" },
-      { name: "Olive", hex: "#4D5D46" },
-    ],
+    price: 459000,
+    material: "Extra-Fine Merino Wool",
+    colorName: "Deep Burgundy",
     sizes: ["S", "M", "L"],
-    aspect: "h-72",
-    tag: "Limited Run",
-    bgGradient: "from-[#A94B2B] to-[#7C2D12]",
+    image:
+      "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80",
   },
   {
     id: "g5",
-    name: "Olive Utility Overshirt Jacket",
-    category: "Outerwear",
-    price: 529000,
-    material: "Heavy Brushed Twill · Concealed Placket",
-    colors: [
-      { name: "Moss Olive", hex: "#4A5942" },
-      { name: "Obsidian", hex: "#1C1917" },
-    ],
-    sizes: ["M", "L", "XL"],
-    aspect: "h-64",
-    bgGradient: "from-[#52634A] to-[#34402E]",
+    code: "VL—05",
+    name: "Noir Pleated Column Trouser",
+    category: "Tailoring",
+    price: 495000,
+    material: "Japanese Tencel Twill",
+    colorName: "Obsidian Ink",
+    sizes: ["S", "M", "L", "XL"],
+    image:
+      "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=80",
   },
   {
     id: "g6",
-    name: "Raw Silk Slip Midi Dress",
-    category: "Tops",
-    price: 589000,
-    material: "Mulberry Silk Blend · Bias Cut",
-    colors: [
-      { name: "Champagne", hex: "#E6D2B5" },
-      { name: "Noir", hex: "#171717" },
-    ],
+    code: "VL—06",
+    name: "Sillane Bias-Cut Slip Dress",
+    category: "Dresses",
+    price: 629000,
+    material: "Matte Satin Crepe · French Seams",
+    colorName: "Blush Champagne",
     sizes: ["XS", "S", "M", "L"],
-    aspect: "h-80",
-    tag: "Atelier Exclusive",
-    bgGradient: "from-[#EBD9BE] to-[#CEB08A]",
+    image:
+      "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=80",
   },
 ];
 
@@ -136,41 +134,33 @@ function formatIDR(n: number) {
 interface BagItem {
   key: string;
   garment: Garment;
-  color: string;
   size: string;
   qty: number;
 }
 
 export default function FashionStoreDemoPage() {
-  const [category, setCategory] = useState<string>("All");
-  const [selectedColor, setSelectedColor] = useState<Record<string, string>>({});
-  const [selectedSize, setSelectedSize] = useState<Record<string, string>>({});
+  const [hoveredSlice, setHoveredSlice] = useState(2);
+  const [activeCat, setActiveCat] = useState<string>("All");
+  const [sizeChoice, setSizeChoice] = useState<Record<string, string>>({});
   const [bag, setBag] = useState<BagItem[]>([
-    {
-      key: "g1-Raw Sand-M",
-      garment: GARMENTS[0],
-      color: "Raw Sand",
-      size: "M",
-      qty: 1,
-    },
+    { key: "g1-M", garment: GARMENTS[0], size: "M", qty: 1 },
   ]);
   const [bagOpen, setBagOpen] = useState(false);
 
-  const visibleGarments =
-    category === "All"
+  const visible =
+    activeCat === "All"
       ? GARMENTS
-      : GARMENTS.filter((g) => g.category === category);
+      : GARMENTS.filter((g) => g.category === activeCat);
 
   const addToBag = (g: Garment) => {
-    const color = selectedColor[g.id] || g.colors[0].name;
-    const size = selectedSize[g.id] || g.sizes[1] || g.sizes[0];
-    const key = `${g.id}-${color}-${size}`;
+    const size = sizeChoice[g.id] || g.sizes[1] || g.sizes[0];
+    const key = `${g.id}-${size}`;
     setBag((prev) => {
-      const existing = prev.find((i) => i.key === key);
-      if (existing) {
+      const hit = prev.find((i) => i.key === key);
+      if (hit) {
         return prev.map((i) => (i.key === key ? { ...i, qty: i.qty + 1 } : i));
       }
-      return [...prev, { key, garment: g, color, size, qty: 1 }];
+      return [...prev, { key, garment: g, size, qty: 1 }];
     });
     setBagOpen(true);
   };
@@ -178,287 +168,246 @@ export default function FashionStoreDemoPage() {
   const bagCount = bag.reduce((s, i) => s + i.qty, 0);
   const bagTotal = bag.reduce((s, i) => s + i.garment.price * i.qty, 0);
 
-  const waOrder = `Halo VELORA ATELIER, saya ingin memesan:\n${bag
+  const waOrder = `Halo VELORA Atelier, saya ingin memesan:\n${bag
     .map(
       (i) =>
-        `- ${i.qty}× ${i.garment.name} (${i.color}, Size ${i.size}) = ${formatIDR(
+        `- ${i.qty}× ${i.garment.name} (Size ${i.size}) · ${formatIDR(
           i.garment.price * i.qty
         )}`
     )
     .join("\n")}\nTotal: ${formatIDR(bagTotal)}`;
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#141210] selection:bg-[#9A3412]/20">
-      {/* Minimalist Editorial Top Header (Hairline Swiss Fashion Masthead) */}
-      <header className="sticky top-0 z-40 bg-[#FAF7F2]/92 backdrop-blur-md border-b border-[#141210]/12 px-5 sm:px-10 py-4">
-        <div className="max-w-[1400px] mx-auto flex items-center justify-between gap-4">
+    <div className="min-h-screen bg-[#EFE5E1] text-[#2C0B10] selection:bg-[#2C0B10] selection:text-[#EFE5E1]">
+      {/* Perfume Studio Style Ultra-Restrained Top Bar */}
+      <header className="sticky top-0 z-40 px-6 sm:px-12 py-5 bg-[#EFE5E1]/90 backdrop-blur-md">
+        <div className="max-w-[1440px] mx-auto flex items-center justify-between">
           <Link
             href="/#work"
-            className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] font-semibold text-[#141210]/70 hover:text-[#141210]"
+            className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-[#2C0B10]/65 hover:text-[#2C0B10] transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Divergix HQ</span>
+            <span>Divergix</span>
           </Link>
 
-          <span className="text-xl sm:text-2xl font-light tracking-[0.34em] uppercase text-[#141210]">
-            VELORA
+          <span className="text-[11px] uppercase tracking-[0.34em] font-medium text-[#2C0B10]">
+            Velora Atelier · Issue 04
           </span>
 
-          <button
-            onClick={() => setBagOpen(true)}
-            className="inline-flex items-center gap-2.5 text-xs uppercase tracking-[0.18em] font-bold text-[#141210] hover:text-[#9A3412] transition-colors cursor-pointer"
-          >
-            <ShoppingBag className="w-4 h-4" />
-            <span>Bag ({bagCount})</span>
-          </button>
-        </div>
-      </header>
-
-      {/* EDITORIAL SPLIT HERO (Normal Smooth Scroll — Magazine Lookbook Layout!) */}
-      <section className="max-w-[1400px] mx-auto px-5 sm:px-10 pt-10 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center border-b border-[#141210]/12">
-        <div className="lg:col-span-5 space-y-6">
-          <p className="text-[11px] uppercase tracking-[0.28em] text-[#9A3412] font-semibold">
-            Autumn / Capsule Collection · Issue 04
-          </p>
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-light tracking-[-0.03em] leading-[0.98] text-[#141210]">
-            Quiet Tailoring
-            <span className="block italic font-serif text-[#9A3412] mt-1">
-              for Modern Days.
-            </span>
-          </h1>
-          <p className="text-sm sm:text-base text-[#575049] leading-relaxed max-w-md">
-            Siluet presisi berbahan linen Belgia &amp; katun organik. Pilih
-            warna, ukuran, dan pesan langsung dari galeri editorial kami dengan
-            garansi tukar ukuran 48 jam.
-          </p>
-          <div className="flex flex-wrap items-center gap-4 pt-2">
+          <div className="flex items-center gap-2">
             <a
-              href="#gallery"
-              className="px-8 py-3.5 bg-[#141210] hover:bg-[#9A3412] text-[#FAF7F2] text-xs uppercase tracking-[0.2em] font-semibold transition-colors"
+              href="#lookbook"
+              className="hidden sm:inline-block px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-[#2C0B10] hover:opacity-70"
             >
-              Explore Lookbook (6)
+              Index
             </a>
             <button
               onClick={() => setBagOpen(true)}
-              className="px-6 py-3.5 border border-[#141210] text-xs uppercase tracking-[0.2em] font-semibold hover:bg-[#141210] hover:text-white transition-colors cursor-pointer"
+              className="px-5 py-2 bg-[#2C0B10] text-[#EFE5E1] text-[11px] uppercase tracking-[0.2em] hover:bg-[#46151D] transition-colors cursor-pointer"
             >
-              Open Shopping Bag
+              Bag ({bagCount})
             </button>
           </div>
         </div>
+      </header>
 
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-          className="lg:col-span-7 relative"
-        >
-          <div className="relative aspect-[16/10] w-full overflow-hidden border border-[#141210]/15 bg-[#EFE7DA]">
-            <img
-              src="/images/demo-fashion.jpg"
-              alt="Velora Atelier Capsule Wardrobe"
-              className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-            />
-            <div className="absolute bottom-4 left-4 bg-[#FAF7F2]/92 backdrop-blur-sm px-4 py-2.5 border border-[#141210]/15">
-              <p className="text-[10px] uppercase tracking-[0.22em] text-[#9A3412] font-bold">
-                Featured Piece
-              </p>
-              <p className="text-xs font-semibold text-[#141210]">
-                Sand Belgian Linen Blazer · Rp 689.000
-              </p>
-            </div>
-          </div>
-        </motion.div>
-      </section>
-
-      {/* EDITORIAL MARQUEE RIBBON */}
-      <div className="border-b border-[#141210]/12 bg-[#141210] text-[#FAF7F2] py-3 overflow-hidden">
-        <motion.div
-          animate={{ x: ["0%", "-50%"] }}
-          transition={{ duration: 22, repeat: Infinity, ease: "linear" }}
-          className="flex items-center gap-10 whitespace-nowrap text-[11px] uppercase tracking-[0.26em] font-medium"
-        >
-          {Array.from({ length: 8 }).map((_, i) => (
-            <span key={i} className="inline-flex items-center gap-10">
-              <span>100% BELGIAN LINEN</span>
-              <span className="text-[#C89B6E]">✦</span>
-              <span>FREE 48H SIZE EXCHANGE</span>
-              <span className="text-[#C89B6E]">✦</span>
-              <span>SAME-DAY BANDUNG &amp; JAKARTA</span>
-              <span className="text-[#C89B6E]">✦</span>
-            </span>
-          ))}
-        </motion.div>
-      </div>
-
-      {/* MASONRY PRODUCT GALLERY WITH COLOR SWATCH & SIZE PICKER */}
-      <section id="gallery" className="max-w-[1400px] mx-auto px-5 sm:px-10 py-16">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.26em] text-[#9A3412] font-semibold">
-              Curated Wardrobe Gallery
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-light tracking-tight mt-1">
-              Shop The Collection
-            </h2>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <SlidersHorizontal className="w-3.5 h-3.5 text-[#575049] mr-1" />
-            {["All", "Outerwear", "Tops", "Bottoms", "Knitwear"].map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setCategory(cat)}
-                className={`px-4 py-1.5 text-xs uppercase tracking-[0.16em] border transition-colors cursor-pointer ${
-                  category === cat
-                    ? "bg-[#141210] text-white border-[#141210]"
-                    : "bg-transparent text-[#141210] border-[#141210]/20 hover:border-[#141210]"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* 6-Item Editorial Product Gallery Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {visibleGarments.map((g, idx) => {
-            const activeColor = selectedColor[g.id] || g.colors[0].name;
-            const activeColorHex =
-              g.colors.find((c) => c.name === activeColor)?.hex || g.colors[0].hex;
-            const activeSize = selectedSize[g.id] || g.sizes[1] || g.sizes[0];
-
+      {/* PERFUME STUDIO INSPIRED MULTI-STRIP ACCORDION PHOTO COLLAGE HERO */}
+      <section className="max-w-[1440px] mx-auto px-6 sm:px-12 pt-2 pb-16">
+        {/* Interactive 5-Slice Editorial Photography Accordion */}
+        <div className="flex gap-2 sm:gap-3 h-[44vh] sm:h-[54vh] min-h-[340px] w-full">
+          {ACCORDION_SLICES.map((slice, idx) => {
+            const expanded = hoveredSlice === idx;
             return (
-              <motion.article
-                key={g.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.45, delay: (idx % 3) * 0.08 }}
-                className="group flex flex-col justify-between bg-white border border-[#141210]/12"
+              <motion.div
+                key={slice.title}
+                onMouseEnter={() => setHoveredSlice(idx)}
+                onClick={() => setHoveredSlice(idx)}
+                animate={{ flex: expanded ? 3.2 : 1 }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                className="relative h-full overflow-hidden cursor-pointer bg-[#2C0B10]"
               >
-                {/* Visual Product Swatch Frame */}
-                <div
-                  className={`relative ${g.aspect} w-full overflow-hidden bg-gradient-to-br ${g.bgGradient} flex items-center justify-center`}
-                >
-                  {g.usePhoto ? (
-                    <img
-                      src="/images/demo-fashion.jpg"
-                      alt={g.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                    />
-                  ) : (
-                    <div className="text-center p-6 space-y-3">
-                      {/* Minimalist hanger + garment silhouette tinted by chosen color swatch */}
-                      <div
-                        className="w-28 h-36 mx-auto border border-black/15 shadow-lg transition-colors duration-300 flex flex-col items-center justify-between p-3"
-                        style={{ backgroundColor: activeColorHex }}
-                      >
-                        <span className="w-10 h-1 bg-black/20 rounded-full" />
-                        <span className="text-[9px] uppercase tracking-[0.24em] bg-white/85 text-[#141210] px-2 py-0.5 font-bold">
-                          VELORA
-                        </span>
-                      </div>
-                      <p className="text-[10px] uppercase tracking-[0.22em] text-[#141210]/70 bg-white/80 px-2.5 py-0.5 inline-block">
-                        Swatch: {activeColor}
-                      </p>
-                    </div>
-                  )}
-
-                  {g.tag && (
-                    <span className="absolute top-3 left-3 px-2.5 py-1 bg-[#FAF7F2] text-[#141210] text-[10px] uppercase tracking-[0.18em] font-bold border border-[#141210]/15">
-                      {g.tag}
-                    </span>
+                <img
+                  src={slice.image}
+                  alt={slice.title}
+                  className="w-full h-full object-cover transition-transform duration-700"
+                  style={{
+                    transform: expanded ? "scale(1.03)" : "scale(1.12)",
+                    filter: expanded ? "brightness(0.95)" : "brightness(0.72)",
+                  }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#2C0B10]/70 via-transparent to-transparent" />
+                <div className="absolute bottom-4 left-4 right-4 text-[#EFE5E1] overflow-hidden">
+                  <p className="text-[10px] uppercase tracking-[0.24em] opacity-80 whitespace-nowrap">
+                    {expanded ? `0${idx + 1} · ${slice.note}` : `0${idx + 1}`}
+                  </p>
+                  {expanded && (
+                    <motion.p
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="text-xl sm:text-2xl mt-0.5 whitespace-nowrap"
+                      style={{ fontFamily: "var(--font-serif-editorial), serif" }}
+                    >
+                      {slice.title}
+                    </motion.p>
                   )}
                 </div>
-
-                {/* Product Details + Interactive Swatches & Sizes */}
-                <div className="p-5 space-y-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-[10px] uppercase tracking-[0.2em] text-[#9A3412] font-semibold">
-                        {g.category}
-                      </p>
-                      <h3 className="text-lg font-medium text-[#141210] mt-0.5">
-                        {g.name}
-                      </h3>
-                      <p className="text-xs text-[#6B6259] mt-0.5">{g.material}</p>
-                    </div>
-                    <p className="text-sm font-bold text-[#141210] whitespace-nowrap">
-                      {formatIDR(g.price)}
-                    </p>
-                  </div>
-
-                  {/* Color Swatches */}
-                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#141210]/10">
-                    <div className="flex items-center gap-2">
-                      {g.colors.map((c) => (
-                        <button
-                          key={c.name}
-                          title={c.name}
-                          onClick={() =>
-                            setSelectedColor((prev) => ({
-                              ...prev,
-                              [g.id]: c.name,
-                            }))
-                          }
-                          className={`w-5 h-5 rounded-full border cursor-pointer flex items-center justify-center ${
-                            activeColor === c.name
-                              ? "ring-2 ring-offset-2 ring-[#141210]"
-                              : "border-black/25"
-                          }`}
-                          style={{ backgroundColor: c.hex }}
-                        />
-                      ))}
-                    </div>
-
-                    {/* Size Picker */}
-                    <div className="flex items-center gap-1">
-                      {g.sizes.map((sz) => (
-                        <button
-                          key={sz}
-                          onClick={() =>
-                            setSelectedSize((prev) => ({ ...prev, [g.id]: sz }))
-                          }
-                          className={`w-7 h-7 text-[11px] font-semibold border cursor-pointer transition-colors ${
-                            activeSize === sz
-                              ? "bg-[#141210] text-white border-[#141210]"
-                              : "border-[#141210]/20 text-[#141210] hover:border-[#141210]"
-                          }`}
-                        >
-                          {sz}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={() => addToBag(g)}
-                    className="w-full py-3 bg-[#141210] hover:bg-[#9A3412] text-[#FAF7F2] text-xs uppercase tracking-[0.2em] font-semibold transition-colors cursor-pointer"
-                  >
-                    Add to Bag · {activeSize}
-                  </button>
-                </div>
-              </motion.article>
+              </motion.div>
             );
           })}
         </div>
+
+        {/* Quiet Blush-Ivory Editorial Typography Fold (Zero SaaS Clutter!) */}
+        <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+          <div className="lg:col-span-7">
+            <h1
+              className="text-4xl sm:text-6xl lg:text-[66px] font-normal leading-[1.03] tracking-[-0.02em] text-[#2C0B10]"
+              style={{ fontFamily: "var(--font-serif-editorial), serif" }}
+            >
+              Compose a signature wardrobe{" "}
+              <span className="italic">that endures.</span>
+            </h1>
+          </div>
+          <div className="lg:col-span-5 lg:text-right space-y-5">
+            <p className="text-xs sm:text-sm leading-relaxed text-[#2C0B10]/70 max-w-sm lg:ml-auto">
+              Cut in small numbered runs from Belgian linen, mulberry silk, and
+              fine merino wool. Tailored for unhurried presence.
+            </p>
+            <a
+              href="#lookbook"
+              className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.22em] font-semibold text-[#2C0B10] border-b border-[#2C0B10] pb-1 hover:opacity-65 transition-opacity"
+            >
+              <span>Browse 06 Pieces</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </div>
+
+        {/* Whisper-quiet Spaced Collection Wordmark Strip */}
+        <div className="mt-12 pt-6 border-t border-[#2C0B10]/12 flex flex-wrap items-center justify-between gap-4 text-[11px] uppercase tracking-[0.35em] text-[#2C0B10]/50">
+          <span>AUBERON LINEN</span>
+          <span className="italic lowercase tracking-[0.2em] text-sm" style={{ fontFamily: "var(--font-serif-editorial), serif" }}>
+            sillane silk
+          </span>
+          <span>MIREL KNIT</span>
+          <span>ODE NINE</span>
+        </div>
       </section>
 
-      {/* MINIMALIST FOOTER */}
-      <footer className="border-t border-[#141210]/12 py-10 px-5 sm:px-10 text-xs text-[#6B6259]">
-        <div className="max-w-[1400px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <span className="tracking-[0.26em] uppercase font-bold text-[#141210]">
-            VELORA ATELIER · BANDUNG &amp; JAKARTA
-          </span>
-          <Link href="/#work" className="underline text-[#141210] font-semibold">
-            ← Kembali ke DivergixStudio HQ
+      {/* OUTFIT LOOKBOOK PRODUCT GALLERY (6 REAL PHOTOGRAPHED PIECES) */}
+      <section
+        id="lookbook"
+        className="bg-white text-[#2C0B10] py-20 px-6 sm:px-12 border-t border-[#2C0B10]/10"
+      >
+        <div className="max-w-[1440px] mx-auto">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-14">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.28em] text-[#2C0B10]/55">
+                Autumn Capsule · Ready to Wear
+              </p>
+              <h2
+                className="text-3xl sm:text-5xl font-normal mt-2"
+                style={{ fontFamily: "var(--font-serif-editorial), serif" }}
+              >
+                The Collection
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap gap-5 text-xs uppercase tracking-[0.2em]">
+              {["All", "Outerwear", "Tailoring", "Knitwear", "Dresses"].map(
+                (cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => setActiveCat(cat)}
+                    className={`pb-1 transition-all cursor-pointer ${
+                      activeCat === cat
+                        ? "text-[#2C0B10] border-b border-[#2C0B10] font-semibold"
+                        : "text-[#2C0B10]/45 hover:text-[#2C0B10]"
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                )
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14">
+            {visible.map((g) => {
+              const activeSize = sizeChoice[g.id] || g.sizes[1] || g.sizes[0];
+              return (
+                <article key={g.id} className="group flex flex-col">
+                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#EFE5E1]">
+                    <img
+                      src={g.image}
+                      alt={g.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    />
+                    <span className="absolute top-4 left-4 text-[10px] font-mono tracking-[0.2em] text-white bg-[#2C0B10]/75 backdrop-blur-sm px-2.5 py-1">
+                      {g.code}
+                    </span>
+
+                    {/* Hover Quiet Quick-Add Bar */}
+                    <div className="absolute inset-x-4 bottom-4 bg-[#EFE5E1]/95 backdrop-blur-md p-3 flex items-center justify-between gap-2 opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
+                      <div className="flex items-center gap-1">
+                        {g.sizes.map((sz) => (
+                          <button
+                            key={sz}
+                            onClick={() =>
+                              setSizeChoice((p) => ({ ...p, [g.id]: sz }))
+                            }
+                            className={`w-7 h-7 text-[10px] font-semibold cursor-pointer ${
+                              activeSize === sz
+                                ? "bg-[#2C0B10] text-[#EFE5E1]"
+                                : "text-[#2C0B10] hover:bg-[#2C0B10]/10"
+                            }`}
+                          >
+                            {sz}
+                          </button>
+                        ))}
+                      </div>
+                      <button
+                        onClick={() => addToBag(g)}
+                        className="px-3.5 py-1.5 bg-[#2C0B10] text-[#EFE5E1] text-[10px] uppercase tracking-[0.18em] cursor-pointer hover:bg-[#4A141E]"
+                      >
+                        Add · {activeSize}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="pt-4 flex items-start justify-between gap-4">
+                    <div>
+                      <h3
+                        className="text-lg font-normal text-[#2C0B10]"
+                        style={{ fontFamily: "var(--font-serif-editorial), serif" }}
+                      >
+                        {g.name}
+                      </h3>
+                      <p className="text-[11px] text-[#2C0B10]/55 mt-0.5">
+                        {g.colorName} — {g.material}
+                      </p>
+                    </div>
+                    <p className="text-xs font-mono font-medium text-[#2C0B10] whitespace-nowrap pt-1">
+                      {formatIDR(g.price)}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Quiet Editorial Footer */}
+      <footer className="bg-[#2C0B10] text-[#EFE5E1] py-12 px-6 sm:px-12">
+        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] uppercase tracking-[0.24em]">
+          <span>Velora Atelier · Bandung &amp; Jakarta</span>
+          <Link href="/#work" className="underline underline-offset-4 hover:opacity-75">
+            Return to DivergixStudio HQ
           </Link>
         </div>
       </footer>
 
-      {/* SLIDE-OVER LUXURY SHOPPING BAG DRAWER */}
+      {/* Stark Oxblood & Ivory Slide-Over Bag */}
       <AnimatePresence>
         {bagOpen && (
           <motion.div
@@ -466,52 +415,50 @@ export default function FashionStoreDemoPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setBagOpen(false)}
-            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex justify-end"
+            className="fixed inset-0 z-50 bg-[#2C0B10]/45 backdrop-blur-sm flex justify-end"
           >
             <motion.aside
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
-              transition={{ type: "spring", stiffness: 280, damping: 28 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md h-full bg-[#FAF7F2] border-l border-[#141210]/15 p-6 flex flex-col justify-between"
+              className="w-full max-w-md h-full bg-[#EFE5E1] text-[#2C0B10] p-7 flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-center justify-between pb-4 border-b border-[#141210]/15">
-                  <span className="text-xs uppercase tracking-[0.24em] font-bold">
-                    Shopping Bag ({bagCount})
+                <div className="flex items-center justify-between pb-5 border-b border-[#2C0B10]/15">
+                  <span className="text-[11px] uppercase tracking-[0.26em]">
+                    Your Selection ({bagCount})
                   </span>
-                  <button
-                    onClick={() => setBagOpen(false)}
-                    className="p-1.5 hover:bg-black/5 cursor-pointer"
-                  >
+                  <button onClick={() => setBagOpen(false)} className="cursor-pointer">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
 
-                <div className="mt-5 space-y-4 max-h-[60vh] overflow-y-auto">
-                  {bag.length === 0 ? (
-                    <p className="text-sm text-[#6B6259] text-center py-10">
-                      Keranjang masih kosong. Pilih busana dari lookbook.
-                    </p>
-                  ) : (
-                    bag.map((item) => (
-                      <div
-                        key={item.key}
-                        className="flex items-center justify-between gap-3 pb-4 border-b border-[#141210]/10"
-                      >
+                <div className="mt-6 space-y-5 max-h-[62vh] overflow-y-auto">
+                  {bag.map((item) => (
+                    <div
+                      key={item.key}
+                      className="flex gap-4 pb-5 border-b border-[#2C0B10]/10"
+                    >
+                      <img
+                        src={item.garment.image}
+                        alt={item.garment.name}
+                        className="w-16 h-20 object-cover bg-white shrink-0"
+                      />
+                      <div className="flex-1 flex flex-col justify-between">
                         <div>
-                          <p className="text-sm font-semibold">
+                          <p
+                            className="text-sm"
+                            style={{ fontFamily: "var(--font-serif-editorial), serif" }}
+                          >
                             {item.garment.name}
                           </p>
-                          <p className="text-xs text-[#6B6259]">
-                            {item.color} · Size {item.size}
-                          </p>
-                          <p className="text-xs font-bold mt-1">
-                            {formatIDR(item.garment.price * item.qty)}
+                          <p className="text-[11px] text-[#2C0B10]/60">
+                            Size {item.size} · {formatIDR(item.garment.price)}
                           </p>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-3">
                           <button
                             onClick={() =>
                               setBag((prev) =>
@@ -524,13 +471,11 @@ export default function FashionStoreDemoPage() {
                                   .filter((b) => b.qty > 0)
                               )
                             }
-                            className="w-7 h-7 border border-[#141210]/20 flex items-center justify-center cursor-pointer"
+                            className="p-1 border border-[#2C0B10]/25 cursor-pointer"
                           >
                             <Minus className="w-3 h-3" />
                           </button>
-                          <span className="text-xs font-bold w-4 text-center">
-                            {item.qty}
-                          </span>
+                          <span className="text-xs font-mono">{item.qty}</span>
                           <button
                             onClick={() =>
                               setBag((prev) =>
@@ -541,40 +486,31 @@ export default function FashionStoreDemoPage() {
                                 )
                               )
                             }
-                            className="w-7 h-7 bg-[#141210] text-white flex items-center justify-center cursor-pointer"
+                            className="p-1 bg-[#2C0B10] text-[#EFE5E1] cursor-pointer"
                           >
                             <Plus className="w-3 h-3" />
                           </button>
                         </div>
                       </div>
-                    ))
-                  )}
+                    </div>
+                  ))}
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-[#141210]/15 space-y-4">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="uppercase tracking-[0.18em] text-xs text-[#6B6259]">
+              <div className="pt-5 border-t border-[#2C0B10]/15 space-y-4">
+                <div className="flex items-baseline justify-between">
+                  <span className="text-[11px] uppercase tracking-[0.22em] opacity-65">
                     Subtotal
                   </span>
-                  <span className="text-lg font-bold">
-                    {formatIDR(bagTotal)}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 text-[11px] text-[#9A3412]">
-                  <Check className="w-3.5 h-3.5" />
-                  <span>Free Same-Day Courier &amp; 48h Size Exchange</span>
+                  <span className="text-lg font-mono">{formatIDR(bagTotal)}</span>
                 </div>
                 <a
-                  href={`https://wa.me/6283177037431?text=${encodeURIComponent(
-                    waOrder
-                  )}`}
+                  href={`https://wa.me/6283177037431?text=${encodeURIComponent(waOrder)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full py-3.5 bg-[#141210] hover:bg-[#9A3412] text-[#FAF7F2] text-xs uppercase tracking-[0.2em] font-bold flex items-center justify-center gap-2 transition-colors"
+                  className="block w-full text-center py-4 bg-[#2C0B10] text-[#EFE5E1] text-[11px] uppercase tracking-[0.24em] hover:bg-[#4A141E] transition-colors"
                 >
-                  <Phone className="w-3.5 h-3.5" />
-                  <span>Checkout via WhatsApp Concierge</span>
+                  Reserve via WhatsApp Atelier
                 </a>
               </div>
             </motion.aside>

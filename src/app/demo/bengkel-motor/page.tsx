@@ -2,91 +2,67 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import {
-  ArrowLeft,
-  Wrench,
-  Gauge,
-  Clock,
-  CheckCircle2,
-  Phone,
-  Flame,
-  Plus,
-  Minus,
-} from "lucide-react";
+import { ArrowLeft, Plus, Minus } from "lucide-react";
 
-const PIT_BAYS = [
-  {
-    bay: "PIT 01",
-    status: "AVAILABLE",
-    bike: "Slot Kosong · Siap Naik Lift",
-    est: "0 Menit",
-    color: "text-emerald-400 border-emerald-400/40 bg-emerald-400/10",
-  },
-  {
-    bay: "PIT 02",
-    status: "IN SERVICE",
-    bike: "Yamaha NMAX 155 · Servis CVT",
-    est: "Selesai 12 mnt",
-    color: "text-[#FF5500] border-[#FF5500]/40 bg-[#FF5500]/10",
-  },
-  {
-    bay: "PIT 03",
-    status: "AVAILABLE",
-    bike: "Express Oil Change Bay",
-    est: "0 Menit",
-    color: "text-emerald-400 border-emerald-400/40 bg-emerald-400/10",
-  },
+const PITS = [
+  { id: "PIT 01", state: "OPEN", note: "Hydraulic Lift · Express Oil", wait: "0 MIN" },
+  { id: "PIT 02", state: "BUSY", note: "NMAX 155 · CVT Overhaul", wait: "12 MIN" },
+  { id: "PIT 03", state: "OPEN", note: "ECU Scan & Injection Bay", wait: "0 MIN" },
 ];
 
-const PARTS_AND_SERVICES = [
+const SERVICES = [
   {
     id: "m1",
-    code: "SVC-01",
-    name: "Motul 5100 10W-40 + Cek 15 Titik",
-    type: "Oli & Express",
+    code: "01",
+    name: "Motul 5100 Synthetic + 15-Pt Check",
+    time: "20 MIN",
     price: 125000,
-    time: "20 mnt",
+    image: "/images/demo-bengkel-motor.jpg",
   },
   {
     id: "m2",
-    code: "SVC-02",
-    name: "Tune-Up Injeksi + ECU Scanner + TB Clean",
-    type: "Engine",
+    code: "02",
+    name: "ECU Scanner + Throttle Body Clean",
+    time: "45 MIN",
     price: 165000,
-    time: "45 mnt",
+    image:
+      "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=80",
   },
   {
     id: "m3",
-    code: "PRT-03",
-    name: "Paket Servis CVT + Roller Daytona + Grease",
-    type: "CVT Matic",
+    code: "03",
+    name: "CVT Full Service + Daytona Rollers",
+    time: "40 MIN",
     price: 215000,
-    time: "40 mnt",
+    image:
+      "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80",
   },
   {
     id: "m4",
-    code: "PRT-04",
-    name: "Kampas Rem Brembo + Kuras DOT-4 Fluid",
-    type: "Braking",
+    code: "04",
+    name: "Brembo Brake Pads + DOT-4 Bleed",
+    time: "30 MIN",
     price: 195000,
-    time: "30 mnt",
+    image:
+      "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=800&q=80",
   },
   {
     id: "m5",
-    code: "PRT-05",
-    name: "Busi NGK Laser Iridium Performance",
-    type: "Ignition",
+    code: "05",
+    name: "NGK Laser Iridium Spark Upgrade",
+    time: "15 MIN",
     price: 145000,
-    time: "15 mnt",
+    image:
+      "https://images.unsplash.com/photo-1449426468159-d96dbf08f19f?auto=format&fit=crop&w=800&q=80",
   },
   {
     id: "m6",
-    code: "PRT-06",
-    name: "Ban Pirelli Diablo Rosso Sport (Pasang Nitrogen)",
-    type: "Tires",
+    code: "06",
+    name: "Pirelli Diablo Sport Tire + Nitrogen",
+    time: "25 MIN",
     price: 465000,
-    time: "25 mnt",
+    image:
+      "https://images.unsplash.com/photo-1558981285-6f0c94958bb6?auto=format&fit=crop&w=800&q=80",
   },
 ];
 
@@ -100,241 +76,223 @@ function formatIDR(n: number) {
 
 export default function BengkelMotorDemoPage() {
   const [selectedPit, setSelectedPit] = useState("PIT 01");
-  const [bikeModel, setBikeModel] = useState("Yamaha NMAX / Honda PCX");
-  const [workOrder, setWorkOrder] = useState<Record<string, number>>({
-    m1: 1,
-    m3: 1,
-  });
+  const [order, setOrder] = useState<Record<string, number>>({ m1: 1, m3: 1 });
 
-  const orderItems = PARTS_AND_SERVICES.map((s) => ({
-    ...s,
-    qty: workOrder[s.id] || 0,
-  })).filter((s) => s.qty > 0);
+  const chosen = SERVICES.map((s) => ({ ...s, qty: order[s.id] || 0 })).filter(
+    (s) => s.qty > 0
+  );
+  const total = chosen.reduce((sum, i) => sum + i.price * i.qty, 0);
 
-  const totalCost = orderItems.reduce((sum, i) => sum + i.price * i.qty, 0);
-
-  const waText = `Halo APEX MOTO GARAGE, saya ingin booking ${selectedPit} untuk motor ${bikeModel}:\n${orderItems
+  const waText = `Halo APEX MOTO Workshop, booking ${selectedPit}:\n${chosen
     .map((i) => `- ${i.qty}× ${i.name} (${formatIDR(i.price * i.qty)})`)
-    .join("\n")}\nTotal Estimasi: ${formatIDR(totalCost)}`;
+    .join("\n")}\nTotal: ${formatIDR(total)}`;
 
   return (
-    <div className="min-h-screen bg-[#141414] text-[#FAFAFA] selection:bg-[#FF5500]/40">
-      {/* Brutalist Garage Top Strip */}
-      <header className="sticky top-0 z-40 bg-[#141414]/95 backdrop-blur-md border-b-2 border-[#FF5500] px-5 sm:px-10 py-3.5">
-        <div className="max-w-[1380px] mx-auto flex items-center justify-between gap-4">
+    <div className="min-h-screen bg-[#EFE5CE] text-[#1A1815] selection:bg-[#1A1815] selection:text-[#EFE5CE]">
+      {/* CAFE VOLT INSPIRED WIDE-TRACKED ANALOG TOP BAR */}
+      <header className="px-6 sm:px-12 py-6">
+        <div className="max-w-[1440px] mx-auto flex items-center justify-between text-[11px] uppercase tracking-[0.34em] font-semibold">
           <Link
             href="/#work"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-xs font-mono font-bold"
+            className="inline-flex items-center gap-2 opacity-70 hover:opacity-100"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>DIVERGIX HQ</span>
+            <span>D I V E R G I X</span>
           </Link>
 
-          <span className="text-lg sm:text-xl font-black tracking-[0.14em] uppercase">
-            APEX <span className="text-[#FF5500]">MOTO</span> GARAGE
-          </span>
+          <span className="hidden sm:inline-block">A P E X &nbsp; M O T O</span>
 
-          <a
-            href="#work-order"
-            className="px-4 py-2 bg-[#FF5500] text-black text-xs font-mono font-black uppercase"
-          >
-            WO: {formatIDR(totalCost)}
-          </a>
+          <div className="flex items-center gap-6">
+            <a href="#parts" className="hidden md:inline hover:opacity-65">
+              PARTS
+            </a>
+            <a href="#pit-book" className="hover:opacity-65">
+              {selectedPit} ({chosen.length})
+            </a>
+          </div>
         </div>
       </header>
 
-      {/* BRUTALIST HERO WITH REAL NANO BANANA GARAGE PHOTO + LIVE 3-PIT BAY BOARD */}
-      <section className="max-w-[1380px] mx-auto px-5 sm:px-10 pt-10 pb-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div className="lg:col-span-6 space-y-5">
-          <span className="inline-flex items-center gap-2 px-3 py-1 bg-[#FF5500] text-black text-xs font-mono font-black uppercase">
-            <Flame className="w-3.5 h-3.5" />
-            DIGITAL PIT BOOKING · NO MORE LONG QUEUES
-          </span>
-          <h1
-            className="text-5xl sm:text-7xl font-black uppercase leading-[0.9] tracking-tight"
-            style={{ fontFamily: "var(--font-condensed), sans-serif" }}
-          >
-            BOOK YOUR PIT.
-            <span className="block text-[#FF5500]">RIDE FASTER.</span>
-          </h1>
-          <p className="text-sm text-zinc-400 max-w-lg leading-relaxed">
-            Pantau status lift hidrolik Pit Bay secara live, pilih oli &amp;
-            sparepart original di galeri, lalu datang langsung naik pit tanpa
-            antre!
-          </p>
-
-          {/* LIVE 3-PIT BAY TELEMETRY CARDS */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-            {PIT_BAYS.map((pit) => {
-              const active = selectedPit === pit.bay;
-              return (
-                <button
-                  key={pit.bay}
-                  onClick={() => setSelectedPit(pit.bay)}
-                  className={`text-left p-3.5 border-2 transition-all cursor-pointer ${
-                    active
-                      ? "bg-[#FF5500]/15 border-[#FF5500]"
-                      : "bg-[#1C1C1C] border-white/10 hover:border-white/30"
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-mono font-black">
-                      {pit.bay}
-                    </span>
-                    <span
-                      className={`px-1.5 py-0.5 text-[9px] font-mono font-bold border ${pit.color}`}
-                    >
-                      {pit.status}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-zinc-300 leading-snug">
-                    {pit.bike}
-                  </p>
-                  <p className="text-[10px] font-mono text-[#FACC15] mt-1.5">
-                    WAIT: {pit.est}
-                  </p>
-                </button>
-              );
-            })}
+      {/* CAFE VOLT ASYMMETRICAL SUN-BAKED STUDIO HERO */}
+      <section className="max-w-[1440px] mx-auto px-6 sm:px-12 pt-4 pb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center min-h-[70vh]">
+          {/* Left-of-center motorcycle studio stage casting soft shadow */}
+          <div className="lg:col-span-7 relative">
+            <div className="relative overflow-hidden shadow-[0_40px_70px_-20px_rgba(26,24,21,0.35)] bg-[#1A1815]">
+              <img
+                src="/images/demo-bengkel-motor.jpg"
+                alt="Apex Moto Workshop Lift"
+                className="w-full h-[360px] sm:h-[480px] object-cover"
+              />
+            </div>
           </div>
-        </div>
 
-        <div className="lg:col-span-6">
-          <div className="relative border-2 border-[#FF5500]/60 overflow-hidden bg-[#1C1C1C]">
-            <img
-              src="/images/demo-bengkel-motor.jpg"
-              alt="Apex Moto Garage Hydraulic Pit Bay"
-              className="w-full h-[320px] sm:h-[400px] object-cover"
-            />
-            <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 to-transparent p-5 flex items-center justify-between text-xs font-mono">
-              <span className="text-[#FF5500] font-bold">
-                SELECTED: {selectedPit}
-              </span>
-              <span className="text-zinc-300">HYDRAULIC LIFT + ECU SCAN</span>
+          {/* Right Generous Desert Parchment Negative Space + Hand-Brushed Script + Wide-Tracked Copy */}
+          <div className="lg:col-span-5 space-y-7 lg:pl-4">
+            <h1
+              className="text-[64px] sm:text-[84px] leading-[0.88] text-[#1A1815] -rotate-2"
+              style={{ fontFamily: "var(--font-caveat), cursive" }}
+            >
+              Apex Moto
+            </h1>
+
+            <div className="space-y-2 text-[11px] sm:text-xs uppercase tracking-[0.28em] font-semibold text-[#1A1815]/80 leading-loose">
+              <p>CLASSIC CRAFT ON THE LIFT</p>
+              <p className="text-[#9A6B3E]">ZERO QUEUE ON THE ROAD</p>
+            </div>
+
+            <p className="text-sm text-[#1A1815]/70 leading-relaxed max-w-sm">
+              Pilih slot lift hidrolik secara langsung, rakit paket oli, CVT &amp;
+              tune-up injeksi dengan part original, lalu datang tanpa antre.
+            </p>
+
+            {/* Minimal Live Pit Selector Strip */}
+            <div className="grid grid-cols-3 gap-2 pt-2">
+              {PITS.map((pit) => {
+                const active = selectedPit === pit.id;
+                return (
+                  <button
+                    key={pit.id}
+                    onClick={() => setSelectedPit(pit.id)}
+                    className={`p-3 text-left border transition-all cursor-pointer ${
+                      active
+                        ? "bg-[#1A1815] text-[#EFE5CE] border-[#1A1815]"
+                        : "bg-transparent text-[#1A1815] border-[#1A1815]/25 hover:border-[#1A1815]"
+                    }`}
+                  >
+                    <p className="text-[10px] font-mono font-bold tracking-widest">
+                      {pit.id}
+                    </p>
+                    <p className="text-[10px] opacity-75 mt-1">{pit.wait}</p>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Cafe Volt Hair-Thin Line + Sharp Dark ORDER NOW Button */}
+            <div className="pt-4 flex items-center gap-5">
+              <div className="flex-1 h-px bg-[#1A1815]/25 relative">
+                <div className="absolute left-0 top-0 h-[2px] w-1/3 bg-[#1A1815]" />
+              </div>
+              <a
+                href="#parts"
+                className="px-7 py-3.5 bg-[#1A1815] hover:bg-[#9A6B3E] text-[#EFE5CE] text-[11px] uppercase tracking-[0.26em] font-semibold transition-colors whitespace-nowrap"
+              >
+                BOOK PIT NOW
+              </a>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SPAREPART & SERVICE GALLERY + WORK ORDER BUILDER */}
-      <section className="max-w-[1380px] mx-auto px-5 sm:px-10 py-12 border-t border-white/10">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
-          <div>
-            <p className="text-xs font-mono text-[#FF5500] uppercase">
-              Spareparts &amp; Service Gallery
-            </p>
-            <h2 className="text-3xl font-black uppercase mt-1">
-              Rakit Work Order Motor Anda
-            </h2>
-          </div>
-          <input
-            type="text"
-            value={bikeModel}
-            onChange={(e) => setBikeModel(e.target.value)}
-            placeholder="Tipe motor Anda..."
-            className="px-4 py-2.5 bg-[#1F1F1F] border border-white/20 text-xs font-mono text-white w-64"
-          />
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {PARTS_AND_SERVICES.map((item) => {
-            const qty = workOrder[item.id] || 0;
-            return (
-              <motion.div
-                key={item.id}
-                whileHover={{ y: -3 }}
-                className={`p-5 border-2 flex flex-col justify-between gap-4 ${
-                  qty > 0
-                    ? "bg-[#1F1A17] border-[#FF5500]"
-                    : "bg-[#1B1B1B] border-white/10"
-                }`}
+      {/* REAL-PHOTO SPAREPARTS & SERVICE GALLERY */}
+      <section
+        id="parts"
+        className="bg-[#F6EFE0] border-t border-[#1A1815]/12 py-20 px-6 sm:px-12"
+      >
+        <div className="max-w-[1440px] mx-auto">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.28em] text-[#9A6B3E] font-bold">
+                Parts &amp; Tuning Catalog
+              </p>
+              <h2
+                className="text-4xl sm:text-5xl font-normal mt-1"
+                style={{ fontFamily: "var(--font-serif-editorial), serif" }}
               >
-                <div>
-                  <div className="flex items-center justify-between text-[10px] font-mono mb-3">
-                    <span className="px-2 py-0.5 bg-white/10 text-zinc-300">
-                      {item.code} · {item.type}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[#FACC15]">
-                      <Clock className="w-3 h-3" /> {item.time}
-                    </span>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 bg-[#FF5500]/15 border border-[#FF5500]/40 flex items-center justify-center shrink-0">
-                      {item.type.includes("Engine") ? (
-                        <Gauge className="w-5 h-5 text-[#FF5500]" />
-                      ) : (
-                        <Wrench className="w-5 h-5 text-[#FF5500]" />
-                      )}
-                    </div>
-                    <h3 className="text-base font-extrabold leading-snug">
-                      {item.name}
-                    </h3>
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-white/10 flex items-center justify-between">
-                  <span className="text-lg font-mono font-black text-[#FF5500]">
-                    {formatIDR(item.price)}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <button
-                      disabled={qty === 0}
-                      onClick={() =>
-                        setWorkOrder((w) => ({
-                          ...w,
-                          [item.id]: Math.max(0, (w[item.id] || 0) - 1),
-                        }))
-                      }
-                      className="w-8 h-8 bg-white/10 disabled:opacity-30 flex items-center justify-center cursor-pointer"
-                    >
-                      <Minus className="w-3.5 h-3.5" />
-                    </button>
-                    <span className="w-5 text-center font-mono text-sm font-bold">
-                      {qty}
-                    </span>
-                    <button
-                      onClick={() =>
-                        setWorkOrder((w) => ({
-                          ...w,
-                          [item.id]: (w[item.id] || 0) + 1,
-                        }))
-                      }
-                      className="w-8 h-8 bg-[#FF5500] text-black flex items-center justify-center cursor-pointer"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
-
-        {/* Work Order Booking Strip */}
-        <div
-          id="work-order"
-          className="mt-10 p-6 sm:p-8 bg-[#FF5500] text-black flex flex-col md:flex-row items-center justify-between gap-6"
-        >
-          <div>
-            <p className="text-xs font-mono font-black uppercase flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4" />
-              <span>
-                WORK ORDER · {selectedPit} · {bikeModel}
-              </span>
-            </p>
-            <p className="text-3xl font-black mt-1">
-              Estimasi: {formatIDR(totalCost)}
-            </p>
+                Workshop Menu
+              </h2>
+            </div>
+            <span className="text-xs font-mono uppercase tracking-[0.2em] opacity-65">
+              Active Lift: {selectedPit}
+            </span>
           </div>
-          <a
-            href={`https://wa.me/6283177037431?text=${encodeURIComponent(waText)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-black hover:bg-zinc-900 text-[#FACC15] text-xs font-mono font-black uppercase"
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {SERVICES.map((svc) => {
+              const qty = order[svc.id] || 0;
+              return (
+                <article
+                  key={svc.id}
+                  className="group bg-[#EFE5CE]/60 border border-[#1A1815]/15 flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="relative aspect-[16/10] overflow-hidden bg-[#1A1815]">
+                      <img
+                        src={svc.image}
+                        alt={svc.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                      />
+                      <span className="absolute top-3 left-3 px-2.5 py-1 bg-[#EFE5CE] text-[#1A1815] text-[10px] font-mono font-bold">
+                        {svc.code} · {svc.time}
+                      </span>
+                    </div>
+                    <div className="p-5">
+                      <h3 className="text-base font-bold leading-snug">
+                        {svc.name}
+                      </h3>
+                    </div>
+                  </div>
+
+                  <div className="px-5 pb-5 pt-3 border-t border-[#1A1815]/10 flex items-center justify-between">
+                    <span className="text-sm font-mono font-bold">
+                      {formatIDR(svc.price)}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        disabled={qty === 0}
+                        onClick={() =>
+                          setOrder((o) => ({
+                            ...o,
+                            [svc.id]: Math.max(0, (o[svc.id] || 0) - 1),
+                          }))
+                        }
+                        className="w-7 h-7 border border-[#1A1815]/25 disabled:opacity-30 flex items-center justify-center cursor-pointer"
+                      >
+                        <Minus className="w-3 h-3" />
+                      </button>
+                      <span className="w-4 text-center font-mono text-xs font-bold">
+                        {qty}
+                      </span>
+                      <button
+                        onClick={() =>
+                          setOrder((o) => ({
+                            ...o,
+                            [svc.id]: (o[svc.id] || 0) + 1,
+                          }))
+                        }
+                        className="w-7 h-7 bg-[#1A1815] text-[#EFE5CE] flex items-center justify-center cursor-pointer"
+                      >
+                        <Plus className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <div
+            id="pit-book"
+            className="mt-14 pt-8 border-t border-[#1A1815]/15 flex flex-col sm:flex-row items-center justify-between gap-4"
           >
-            <Phone className="w-4 h-4" />
-            <span>KUNCI SLOT {selectedPit} VIA WHATSAPP</span>
-          </a>
+            <div>
+              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#9A6B3E]">
+                Work Order · {selectedPit}
+              </p>
+              <p className="text-3xl font-mono font-bold mt-1">
+                {formatIDR(total)}
+              </p>
+            </div>
+            <a
+              href={`https://wa.me/6283177037431?text=${encodeURIComponent(waText)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-8 py-4 bg-[#1A1815] hover:bg-[#9A6B3E] text-[#EFE5CE] text-[11px] uppercase tracking-[0.24em] font-bold transition-colors"
+            >
+              Lock {selectedPit} via WhatsApp →
+            </a>
+          </div>
         </div>
       </section>
     </div>

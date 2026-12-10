@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { Inter, Caveat, Barlow_Condensed } from "next/font/google";
+import {
+  Inter,
+  Caveat,
+  Barlow_Condensed,
+  Playfair_Display,
+} from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -21,6 +26,14 @@ const barlowCondensed = Barlow_Condensed({
   display: "swap",
 });
 
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-serif-editorial",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "DivergixStudio — Yusup Suryadi | Web App Studio & AI Agency HQ",
   description:
@@ -35,7 +48,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${caveat.variable} ${barlowCondensed.variable} dark`}
+      className={`${inter.variable} ${caveat.variable} ${barlowCondensed.variable} ${playfair.variable} dark`}
     >
       <body className="bg-[#04060A] text-white selection:bg-sky-300/30 selection:text-white">
         {children}

@@ -25,7 +25,6 @@ import {
   Gauge,
   KeyRound,
 } from "lucide-react";
-import { IndustryHeroArtwork } from "./IndustryHeroArtwork";
 
 type FilterType = "all" | "webapp" | "business" | "iot" | "ai";
 
@@ -102,106 +101,106 @@ const PROJECTS: ShowcaseItem[] = [
     ctaLabel: "Visit nusaforge.com",
     visualType: "nusaforge",
   },
-  // 6 DISTINCT BESPOKE INDUSTRY WEB APPS (Unique Layouts, Colors & Product Galleries)
+  // 6 DISTINCT BESPOKE INDUSTRY WEB APPS (MotionSites-Inspired Art Direction & Real Photography)
   {
     id: "fashion-store",
     group: "business",
-    category: "EDITORIAL LOOKBOOK · TOKO BAJU",
-    title: "Velora Atelier — Fashion Boutique",
+    category: "PERFUME STUDIO · TOKO BAJU",
+    title: "VELORA — Luxury Fashion Atelier",
     description:
-      "Ivory & ink-black editorial fashion magazine store with marquee ribbon, 6-garment gallery with live color swatches & size picker, and slide-over luxury shopping bag.",
-    metrics: "6 Garments · Live Swatches & Slide Bag",
-    stack: ["Editorial Scroll", "Color Swatches", "Size Matrix", "Slide Bag"],
+      "Blush ivory & deep oxblood editorial boutique with a 5-strip interactive photography accordion hero, Playfair serif typography, 6 real-photo garments with hover size-add bar & slide-over bag.",
+    metrics: "5-Strip Editorial Hero · 6 Garments",
+    stack: ["Editorial Accordion", "Playfair Serif", "Quick Size Bar", "Slide Bag"],
     icon: Shirt,
     href: "/demo/fashion-store",
     ctaLabel: "Launch Boutique",
     image: "/images/demo-fashion.jpg",
-    badgeText: "Editorial Fashion",
+    badgeText: "Editorial Atelier",
     visualType: "image",
   },
   {
     id: "pet-food",
     group: "business",
-    category: "PLAYFUL D2C · MAKANAN KUCING",
-    title: "Purra! — Cat Food & Nutrition Store",
+    category: "SMOOTHIE SLIDER · MAKANAN KUCING",
+    title: "purra. — Feline Nutrition & Treats",
     description:
-      "Bright pastel neo-brutalist pet store with an interactive Cat Weight Daily Gram Calculator slider (1.5–8.5Kg), 6-variant product gallery, and -15% auto-refill subscription.",
-    metrics: "6 Cat Food Packs · Daily Gram Calc",
-    stack: ["Pastel Neo-Brutal", "Weight Slider", "Auto-Refill -15%", "Gallery"],
+      "Full-viewport pastel flavor-morph hero (Lavender, Coral, Butter) with 21vw display typography sliced behind real cat photography, interactive Cat Weight Daily Gram slider & -15% auto-refill.",
+    metrics: "3-Flavor Morph · Daily Gram Slider",
+    stack: ["Flavor Morph", "Z-Axis Type", "Weight Calculator", "Auto-Refill"],
     icon: Cat,
     href: "/demo/pet-food",
     ctaLabel: "Launch Pet Store",
-    artworkSlug: "pet-food",
-    artworkAccent: "#F97316",
-    badgeText: "Playful Pet D2C",
-    visualType: "artwork",
+    image:
+      "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=900&q=80",
+    badgeText: "Flavor-Morph D2C",
+    visualType: "image",
   },
   {
     id: "electronics-store",
     group: "business",
-    category: "BENTO TECH STORE · ELEKTRONIK",
-    title: "Voltix Labs — Flagship Tech & Gadgets",
+    category: "SWISS HARDWARE · ELEKTRONIK",
+    title: "VOLTIX® — Swiss Tech & Audio Lab",
     description:
-      "Pitch-black & acid-lime Apple/Nothing bento grid electronics store featuring a 6-gadget gallery, live Side-by-Side Spec Comparison table, and 0% installment simulator (3/6/12 mo).",
-    metrics: "6 Gadgets · Side-by-Side Compare",
-    stack: ["Bento Grid", "Spec Compare", "0% Cicilan", "WA Concierge"],
+      "Warm concrete Swiss hardware showroom with a 5-column micro-columnar directory navbar, monochrome device hero with selective violet accent, 6-device gallery, 0% installment & spec compare.",
+    metrics: "Swiss Grid · 6 Devices & Compare",
+    stack: ["Swiss Directory", "0% Installment", "Spec Compare", "Hardware Grid"],
     icon: Laptop,
     href: "/demo/electronics-store",
-    ctaLabel: "Launch Tech Store",
-    artworkSlug: "electronics-store",
-    artworkAccent: "#A3E635",
-    badgeText: "Bento Tech Store",
-    visualType: "artwork",
+    ctaLabel: "Launch Tech Lab",
+    image:
+      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80",
+    badgeText: "Swiss Hardware",
+    visualType: "image",
   },
   {
     id: "bengkel-motor",
     group: "business",
-    category: "GARAGE PIT BOARD · BENGKEL MOTOR",
-    title: "Apex Moto Garage — Smart Motorcycle Pit",
+    category: "CAFE RACER · BENGKEL MOTOR",
+    title: "Apex Moto — Custom Garage & Pit Bay",
     description:
-      "Brutalist asphalt & racing-orange garage dashboard with live 3-Pit Bay hydraulic lift queue status, 6-item sparepart & service gallery, and instant Work Order WA booking.",
+      "Desert parchment & matte charcoal workshop crafted in Cafe Volt style with hand-brushed display title, hydraulic lift photography, live 3-Pit Bay selector & 6-item parts/services gallery.",
     metrics: "Live 3 Pit Bays · 6 Parts & Services",
-    stack: ["Brutalist UI", "Live Pit Queue", "Parts Gallery", "Work Order"],
+    stack: ["Desert Editorial", "Live Pit Queue", "Parts Gallery", "WA Booking"],
     icon: Wrench,
     href: "/demo/bengkel-motor",
     ctaLabel: "Launch Moto Pit",
     image: "/images/demo-bengkel-motor.jpg",
-    badgeText: "Live Pit Garage",
+    badgeText: "Custom Moto Pit",
     visualType: "image",
   },
   {
     id: "bengkel-mobil",
     group: "business",
-    category: "CAR BLUEPRINT · BENGKEL MOBIL",
-    title: "Kronos Auto Works — Car Service & Detailing",
+    category: "CAR CONFIGURATOR · BENGKEL MOBIL",
+    title: "KRONOS — Car Service Configurator",
     description:
-      "Swiss dealership showroom split-screen with an interactive clickable top-down Car Inspection Blueprint (Engine, Wheels, AC, Coating 9H) that filters the 6-service gallery live.",
-    metrics: "Interactive Blueprint · 6 Services",
-    stack: ["Car Hotspots", "OBD-II & 9H", "City/MPV/SUV", "Home Pickup"],
+      "Void-black studio car configurator with a functional 5-step top stepper bar, live chassis class multiplier (City, MPV, SUV/Euro), Home Pickup Valet toggle & 6-module real-photo service studio.",
+    metrics: "5-Step Configurator · 6 Modules",
+    stack: ["5-Step Bar", "Class Multiplier", "Home Valet", "9H Detailing"],
     icon: Gauge,
     href: "/demo/bengkel-mobil",
-    ctaLabel: "Launch Auto Works",
-    artworkSlug: "bengkel-mobil",
-    artworkAccent: "#DC2626",
-    badgeText: "Car Blueprint UI",
-    visualType: "artwork",
+    ctaLabel: "Launch Configurator",
+    image:
+      "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=1200&q=85",
+    badgeText: "Car Configurator",
+    visualType: "image",
   },
   {
     id: "rental-kendaraan",
     group: "business",
-    category: "FLEET EXPLORER · RENTAL KENDARAAN",
-    title: "Voyager Fleet — Car & Bike Rental",
+    category: "AVELON DRIVE · RENTAL KENDARAAN",
+    title: "VOYAGER — Executive Fleet Rental",
     description:
-      "Warm sand & coastal teal Airbnb/Turo-style rental explorer with a live 1–14 day duration slider, Lepas Kunci vs + Sopir pricing toggle, and 6-vehicle visual fleet gallery.",
-    metrics: "6 Fleet Units · 1–14 Day Rate Slider",
-    stack: ["Fleet Explorer", "Multi-Day Calc", "Lepas Kunci/Sopir", "WA Book"],
+      "Obsidian night-studio mobility showcase with giant italic serif Z-axis typography behind crisp sans headlines, floating pickup/duration bar, 6 real-photo fleet plates & slide-over reservation drawer.",
+    metrics: "6 Executive Units · Weekly -10%",
+    stack: ["Night Editorial", "Chauffeur / Self", "1–14 Day Rate", "WA Concierge"],
     icon: KeyRound,
     href: "/demo/rental-kendaraan",
     ctaLabel: "Launch Fleet App",
-    artworkSlug: "rental-kendaraan",
-    artworkAccent: "#0D9488",
-    badgeText: "Fleet Explorer",
-    visualType: "artwork",
+    image:
+      "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&q=85",
+    badgeText: "Executive Fleet",
+    visualType: "image",
   },
   // 3 IOT & HARDWARE AUTOMATIONS
   {
@@ -309,23 +308,6 @@ function ProjectVisual({ item }: { item: ShowcaseItem }) {
         <div className="absolute inset-0 bg-gradient-to-t from-[#04060A]/90 via-[#04060A]/20 to-transparent" />
         {item.badgeText && (
           <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/20 text-[10px] font-semibold tracking-wider uppercase text-sky-200">
-            {item.badgeText}
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  if (item.visualType === "artwork" && item.artworkSlug) {
-    return (
-      <div className="relative w-full h-56 rounded-2xl overflow-hidden border border-white/15">
-        <IndustryHeroArtwork
-          slug={item.artworkSlug}
-          accentHex={item.artworkAccent || "#38bdf8"}
-          compact
-        />
-        {item.badgeText && (
-          <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/20 text-[10px] font-semibold tracking-wider uppercase text-sky-200 z-20">
             {item.badgeText}
           </div>
         )}
