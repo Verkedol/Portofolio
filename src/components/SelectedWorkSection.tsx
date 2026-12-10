@@ -403,7 +403,7 @@ export function SelectedWorkSection() {
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-full glass-pill self-start lg:self-auto">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-1 p-1.5 rounded-full glass-pill self-start lg:self-auto shrink-0">
             {(
               [
                 { id: "all", label: "All (9)" },
@@ -415,7 +415,7 @@ export function SelectedWorkSection() {
               <button
                 key={tab.id}
                 onClick={() => setFilter(tab.id)}
-                className={`px-3.5 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                className={`px-3.5 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
                   filter === tab.id
                     ? "bg-white text-[#05070C] font-semibold"
                     : "text-slate-300 hover:text-white"
@@ -434,10 +434,9 @@ export function SelectedWorkSection() {
             return (
               <motion.article
                 key={project.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.12 }}
-                transition={{ duration: 0.45, delay: (idx % 3) * 0.06 }}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: (idx % 3) * 0.05 }}
                 className="group relative rounded-[26px] p-5 sm:p-6 bg-white/[0.02] border border-white/10 hover:border-sky-300/35 transition-all duration-300 flex flex-col justify-between overflow-hidden"
               >
                 <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sky-300/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
