@@ -2,23 +2,26 @@
 
 import React, { useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import {
   ArrowLeft,
-  ArrowDown,
   ArrowUpRight,
+  MapPin,
   CheckCircle2,
   Calendar,
   Users,
   Phone,
   Sparkles,
+  Camera,
+  ShieldCheck,
+  Instagram,
+  Globe,
 } from "lucide-react";
 import {
   ASTRAJINGGA_PACKAGES,
   OPTIONAL_ADDONS,
   INCLUDED_FACILITIES,
 } from "@/data/astrajingga";
-import { RetreatMistCanvas } from "@/components/RetreatMistCanvas";
 
 function formatIDR(amount: number) {
   return new Intl.NumberFormat("id-ID", {
@@ -28,7 +31,7 @@ function formatIDR(amount: number) {
   }).format(amount);
 }
 
-function TiltCard({
+function Tilt3DCard({
   children,
   className = "",
 }: {
@@ -44,8 +47,8 @@ function TiltCard({
     const x = (e.clientX - rect.left) / rect.width;
     const y = (e.clientY - rect.top) / rect.height;
     setTilt({
-      rx: (y - 0.5) * -8,
-      ry: (x - 0.5) * 8,
+      rx: (y - 0.5) * -7,
+      ry: (x - 0.5) * 7,
       gx: x * 100,
       gy: y * 100,
       hover: true,
@@ -61,14 +64,14 @@ function TiltCard({
           setTilt((t) => ({ ...t, rx: 0, ry: 0, hover: false }))
         }
         animate={{ rotateX: tilt.rx, rotateY: tilt.ry }}
-        transition={{ type: "spring", stiffness: 240, damping: 22 }}
+        transition={{ type: "spring", stiffness: 250, damping: 22 }}
         className={`relative overflow-hidden ${className}`}
       >
         <div
           className="pointer-events-none absolute inset-0 transition-opacity duration-300"
           style={{
             opacity: tilt.hover ? 1 : 0,
-            background: `radial-gradient(280px circle at ${tilt.gx}% ${tilt.gy}%, rgba(217,155,38,0.16), transparent 70%)`,
+            background: `radial-gradient(280px circle at ${tilt.gx}% ${tilt.gy}%, rgba(250,204,21,0.18), transparent 70%)`,
           }}
         />
         {children}
@@ -77,24 +80,69 @@ function TiltCard({
   );
 }
 
+const SIGNPOST_BOARDS = [
+  { label: "TEAM BUILDING", rot: -3.5 },
+  { label: "OUTBOUND", rot: 2.2 },
+  { label: "FUN GAMES", rot: -2.6 },
+  { label: "OFFROAD", rot: 3.1 },
+  { label: "NATURE", rot: -1.8 },
+];
+
+const POLAROIDS = [
+  {
+    src: "/images/astrajingga-rafting.jpg",
+    caption: "Rafting Palayangan 5Km",
+    rot: -5,
+  },
+  {
+    src: "/images/astrajingga-offroad.jpg",
+    caption: "Offroad Pangalengan",
+    rot: 3.5,
+  },
+  {
+    src: "/images/astrajingga-hero.jpg",
+    caption: "Situ Cileunca Lakeside",
+    rot: -2.5,
+  },
+];
+
 export default function AstrajinggaTourPage() {
-  const heroRef = useRef<HTMLDivElement>(null);
+  const heroStageRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
-    target: heroRef,
+    target: heroStageRef,
     offset: ["start start", "end start"],
   });
 
-  // Norvik Slowhouse sticky 175vh cinematic drone-zoom + parallax choreography
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1.03, 1.24]);
-  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "8%"]);
-  const titleY = useTransform(scrollYProgress, [0, 1], [0, 115]);
-  const titleOpacity = useTransform(scrollYProgress, [0.45, 0.92], [1, 0.08]);
-  const hotspotLeftY = useTransform(scrollYProgress, [0, 1], [0, -75]);
-  const hotspotRightY = useTransform(scrollYProgress, [0, 1], [0, -110]);
-  const bottomOpacity = useTransform(scrollYProgress, [0.5, 0.95], [1, 0.1]);
+  // Smooth spring-damped scroll progress for ultra-silky 3D depth separation
+  const smoothScroll = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 22,
+    mass: 0.4,
+  });
 
-  const [duration, setDuration] = useState<"1D" | "2D1N">("2D1N");
-  const [selectedPkgId, setSelectedPkgId] = useState("2d-op3");
+  // Multi-plane scroll parallax transforms (Far -> Mid -> Foreground)
+  const bgScale = useTransform(smoothScroll, [0, 1], [1.04, 1.22]);
+  const bgY = useTransform(smoothScroll, [0, 1], ["0%", "10%"]);
+  const titleY = useTransform(smoothScroll, [0, 1], [0, 170]);
+  const titleScale = useTransform(smoothScroll, [0, 1], [1, 0.88]);
+  const titleOpacity = useTransform(smoothScroll, [0.45, 0.95], [1, 0.15]);
+  const signpostY = useTransform(smoothScroll, [0, 1], [0, -55]);
+  const teamY = useTransform(smoothScroll, [0, 1], [0, -28]);
+  const teamScale = useTransform(smoothScroll, [0, 1], [1, 1.09]);
+  const polaroidY = useTransform(smoothScroll, [0, 1], [0, -70]);
+
+  // Interactive 3D mouse depth parallax
+  const [mouse, setMouse] = useState({ x: 0, y: 0 });
+  const handleHeroMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    setMouse({ x: nx, y: ny });
+  };
+
+  // Interactive Catalog & Calculator State
+  const [duration, setDuration] = useState<"1D" | "2D1N">("1D");
+  const [selectedPkgId, setSelectedPkgId] = useState("1d-op3");
   const [origin, setOrigin] = useState<"bandung" | "jabodetabek">("bandung");
   const [selectedPax, setSelectedPax] = useState(35);
   const [addonQty, setAddonQty] = useState<Record<string, number>>({
@@ -129,216 +177,307 @@ export default function AstrajinggaTourPage() {
   const waMessage = `Halo Astrajingga Tour, saya ingin request penawaran Gathering Pangalengan:\n- Paket: ${activePkg.name} (${duration === "1D" ? "One Day Tour" : "2 Hari 1 Malam"})\n- Start: ${origin === "bandung" ? "Bandung" : "Jabodetabek"}\n- Peserta: ${selectedPax} PAX\n- Estimasi Total: ${formatIDR(grandTotal)}`;
 
   return (
-    <div className="min-h-screen bg-[#141618] text-white selection:bg-[#D99B26]/30">
-      {/* SECTION 1: MOUNTAIN RETREAT (NORVIK SLOWHOUSE STYLE) 175VH STICKY SCROLL HERO */}
+    <div className="min-h-screen bg-[#F3FAF6] text-[#0B3B21] selection:bg-[#FACC15]/40">
+      {/* Top Sticky Brand Bar (Catalog Emerald & Gold Theme) */}
+      <header className="fixed top-0 inset-x-0 z-50 px-4 sm:px-8 py-3 bg-[#0D4F2B]/90 backdrop-blur-xl border-b border-white/15 shadow-md">
+        <div className="max-w-[1360px] mx-auto flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/#work"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>DivergixStudio HQ</span>
+            </Link>
+            <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-white/20">
+              <span className="text-xs font-extrabold tracking-[0.12em] uppercase text-white">
+                PT. ASTRAJINGGA{" "}
+                <span className="text-[#FACC15]">CERIA WISATA</span>
+              </span>
+            </div>
+          </div>
+
+          <nav className="hidden md:flex items-center gap-6 text-xs font-bold text-emerald-50">
+            <a href="#paket" className="hover:text-[#FACC15] transition-colors">
+              Paket Gathering
+            </a>
+            <a
+              href="#kalkulator"
+              className="hover:text-[#FACC15] transition-colors"
+            >
+              Kalkulator PAX
+            </a>
+            <a
+              href="#fasilitas"
+              className="hover:text-[#FACC15] transition-colors"
+            >
+              Fasilitas &amp; S&amp;K
+            </a>
+          </nav>
+
+          <a
+            href={`https://wa.me/6285795111522?text=${encodeURIComponent(
+              waMessage
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FACC15] hover:bg-[#fde047] text-[#0A3B20] text-xs font-extrabold shadow-sm transition-colors"
+          >
+            <Phone className="w-3.5 h-3.5" />
+            <span>+62 857-9511-1522</span>
+          </a>
+        </div>
+      </header>
+
+      {/* ===================================================================== */}
+      {/* SECTION 1: EXACT CATALOG HEADER WITH 5-LAYER 3D MULTI-PLANE PARALLAX */}
+      {/* ===================================================================== */}
       <section
-        ref={heroRef}
-        className="relative h-[175vh] w-full bg-[#141618]"
+        ref={heroStageRef}
+        className="relative h-[165vh] w-full bg-[#0D4F2B]"
       >
-        <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between p-5 sm:p-9 lg:p-11">
-          {/* Full-bleed Moody Pangalengan Retreat Photo with 3D Scroll Drone Zoom */}
+        <div
+          onMouseMove={handleHeroMouseMove}
+          onMouseLeave={() => setMouse({ x: 0, y: 0 })}
+          className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between pt-16"
+        >
+          {/* LAYER 0 (FAR BACKGROUND): Sunlit Situ Cileunca Lake & Sky */}
           <motion.div
             style={{ y: bgY, scale: bgScale }}
-            className="absolute inset-0 pointer-events-none"
+            animate={{ x: mouse.x * -16, y: mouse.y * -10 }}
+            transition={{ type: "spring", stiffness: 120, damping: 24 }}
+            className="absolute -inset-6 z-0 pointer-events-none"
           >
             <img
-              src="/images/astrajingga-retreat-hero.jpg"
-              alt="Astrajingga Pangalengan Lakeside Mountain Retreat"
+              src="/images/astrajingga-hero.jpg"
+              alt="Situ Cileunca Pangalengan Blue Sky & Pine Mountains"
               className="w-full h-full object-cover object-center"
             />
+            {/* Bright airy sunlit sky gradient at top so the catalog poster title pops crisply */}
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(180deg, rgba(20,22,24,0.34) 0%, rgba(20,22,24,0.16) 42%, rgba(20,22,24,0.74) 86%, #141618 100%)",
+                  "linear-gradient(180deg, rgba(186,230,253,0.42) 0%, rgba(255,255,255,0.14) 28%, rgba(13,79,43,0.08) 65%, rgba(13,79,43,0.45) 100%)",
               }}
             />
           </motion.div>
 
-          {/* Real-time Three.js Golden Fireflies & Highland Mist */}
-          <RetreatMistCanvas />
-
-          {/* TOP BAR: Oversized Display Title (Left) + Glassmorphic Lowercase Pill Cluster & White Phone CTA (Right) */}
-          <div className="relative z-20 flex flex-col lg:flex-row items-start justify-between gap-6">
-            <motion.div style={{ y: titleY, opacity: titleOpacity }} className="space-y-3">
-              <Link
-                href="/#work"
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#141618]/55 backdrop-blur-md border border-white/15 text-[11px] text-white/80 hover:text-white transition-colors"
-              >
-                <ArrowLeft className="w-3 h-3" />
-                <span>divergixstudio hq</span>
-              </Link>
-              <h1 className="text-[52px] sm:text-[78px] lg:text-[98px] font-semibold tracking-[-0.04em] leading-[0.9] text-white drop-shadow-[0_12px_36px_rgba(0,0,0,0.42)]">
-                Astrajingga
-                <br />
-                Pangalengan
-              </h1>
-            </motion.div>
-
-            <nav
-              aria-label="Astrajingga Navigation"
-              className="flex flex-wrap items-center gap-2 self-start lg:self-auto"
-            >
-              {[
-                { href: "#packages", label: "packages" },
-                { href: "#calculator", label: "calculator" },
-                { href: "#itinerary", label: "itinerary" },
-                { href: "#facilities", label: "facilities" },
-              ].map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  className="px-4 py-2 rounded-full bg-white/[0.14] hover:bg-white/[0.24] backdrop-blur-md border border-white/15 text-[12px] font-medium text-white transition-all"
-                >
-                  {item.label}
-                </a>
-              ))}
-              <a
-                href={`https://wa.me/6285795111522?text=${encodeURIComponent(
-                  waMessage
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-5 py-2 rounded-full bg-white hover:bg-[#F5F5F4] text-[#141618] text-[12px] font-semibold tracking-tight transition-all shadow-[0_8px_28px_rgba(0,0,0,0.35)]"
-              >
-                +62 (857)-9511-1522
-              </a>
-            </nav>
-          </div>
-
-          {/* MID-VIEWPORT: TWO FLOATING HOTSPOT CALLOUT CARDS WITH INDEPENDENT 3D PARALLAX */}
-          <div className="relative z-20 my-6 lg:my-0 flex flex-col md:flex-row items-start md:items-end justify-end gap-5 lg:gap-10 pointer-events-auto">
-            <motion.a
-              style={{ y: hotspotLeftY }}
-              href="#packages"
-              className="group relative md:mr-auto md:ml-[24%] flex flex-col items-center"
-            >
-              <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-[#141618]/72 backdrop-blur-xl border border-white/20 hover:border-[#D99B26]/60 transition-all max-w-[300px] shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
-                <div className="space-y-1 pl-1">
-                  <p className="text-[12px] font-medium text-white">
-                    Palayangan 5Km rapids
-                  </p>
-                  <p className="text-[11px] leading-[1.45] text-white/70">
-                    Rafting, Flying Fox 200m &amp; Paintball War. Guided with
-                    drone crew &amp; river rescue.
-                  </p>
-                </div>
-                <img
-                  src="/images/astrajingga-rafting.jpg"
-                  alt="Palayangan Rafting"
-                  className="w-16 h-16 rounded-xl object-cover shrink-0 border border-white/15"
-                />
-              </div>
-              <div className="hidden md:flex flex-col items-center">
-                <div className="w-px h-10 bg-white/55" />
-                <span className="w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_12px_#ffffff]" />
-              </div>
-            </motion.a>
-
-            <motion.a
-              style={{ y: hotspotRightY }}
-              href="#calculator"
-              className="group relative md:-translate-y-16 flex flex-col items-center"
-            >
-              <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-[#141618]/72 backdrop-blur-xl border border-white/20 hover:border-[#D99B26]/60 transition-all max-w-[310px] shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
-                <img
-                  src="/images/astrajingga-ridge-thumb.jpg"
-                  alt="Situ Cileunca Ridge"
-                  className="w-16 h-16 rounded-xl object-cover shrink-0 border border-white/15"
-                />
-                <div className="space-y-1 pr-1">
-                  <p className="text-[12px] font-medium text-white">
-                    Situ Cileunca ridge
-                  </p>
-                  <p className="text-[11px] leading-[1.45] text-white/70">
-                    Pines at 1500 Mdpl hold the quiet. Lakeside glamping, bonfire
-                    &amp; warm togetherness.
-                  </p>
-                </div>
-              </div>
-              <div className="hidden md:flex flex-col items-center">
-                <div className="w-px h-12 bg-white/55" />
-                <span className="w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_12px_#ffffff]" />
-              </div>
-            </motion.a>
-          </div>
-
-          {/* BOTTOM BAR: Poetic Manifesto + ( 2026 ) & "keep going ↓" */}
+          {/* LAYER 1 (MIDGROUND): Exact Catalog Poster Title Lockup — glides behind the team on scroll! */}
           <motion.div
-            style={{ opacity: bottomOpacity }}
-            className="relative z-20 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-8 pt-2"
+            style={{ y: titleY, scale: titleScale, opacity: titleOpacity }}
+            animate={{ x: mouse.x * -26 }}
+            transition={{ type: "spring", stiffness: 120, damping: 24 }}
+            className="relative z-10 flex flex-col items-center text-center pt-5 sm:pt-7 px-4 pointer-events-none select-none"
           >
-            <div className="max-w-md space-y-4">
-              <p className="text-[20px] sm:text-[24px] font-normal leading-[1.22] tracking-[-0.015em] text-[#F5F5F4]">
-                We shaped a gathering
-                <br />
-                among the pines that
-                <br />
-                renews teams
-              </p>
-              <div className="flex items-end justify-between gap-6">
-                <p className="text-[11px] sm:text-[12px] leading-[1.6] text-white/65 max-w-[290px]">
-                  PT. Astrajingga Ceria Wisata — curated corporate outbound,
-                  lakeside glamping, and Palayangan rafting from Bandung &amp;
-                  Jabodetabek. No hidden cost.
-                </p>
-                <span className="text-[12px] tracking-[0.12em] text-white/80 font-medium whitespace-nowrap">
-                  ( 2026 )
-                </span>
-              </div>
+            {/* Mountain Peaks + Golden Sunburst Crest */}
+            <svg
+              width="128"
+              height="44"
+              viewBox="0 0 128 44"
+              fill="none"
+              className="mb-1 drop-shadow-[0_2px_8px_rgba(255,255,255,0.85)]"
+            >
+              <path
+                d="M14 40 L48 12 L68 30 L84 18 L112 40"
+                stroke="#0D4F2B"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M42 22 L48 16 L55 23"
+                stroke="#FFFFFF"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+              <line x1="92" y1="6" x2="96" y2="14" stroke="#FACC15" strokeWidth="3.5" strokeLinecap="round" />
+              <line x1="104" y1="10" x2="100" y2="17" stroke="#FACC15" strokeWidth="3.5" strokeLinecap="round" />
+              <line x1="112" y1="19" x2="104" y2="22" stroke="#FACC15" strokeWidth="3.5" strokeLinecap="round" />
+            </svg>
+
+            {/* Golden-Yellow Brush Banner: KATALOG */}
+            <div className="relative inline-flex items-center gap-3 -rotate-2">
+              <span className="hidden sm:block text-[#0D4F2B] font-black text-2xl">
+                彡
+              </span>
+              <span
+                className="px-7 sm:px-10 py-1.5 sm:py-2 bg-[#FACC15] text-[#0D4F2B] font-black uppercase text-2xl sm:text-4xl tracking-[0.06em] shadow-[0_10px_28px_rgba(13,79,43,0.22)]"
+                style={{
+                  borderRadius: "14px 28px 18px 26px / 22px 12px 24px 14px",
+                }}
+              >
+                KATALOG
+              </span>
+              <span className="hidden sm:block text-[#0D4F2B] font-black text-2xl -scale-x-100">
+                彡
+              </span>
             </div>
 
-            <a
-              href="#packages"
-              className="group flex flex-col items-center gap-2 self-end"
+            {/* Giant Bold Forest-Green Display Title: GATHERING */}
+            <h1
+              className="text-[54px] sm:text-[86px] lg:text-[106px] font-black uppercase tracking-[-0.03em] leading-[0.9] text-[#0D4F2B] mt-1"
+              style={{
+                textShadow:
+                  "0 3px 0 #FFFFFF, 0 -3px 0 #FFFFFF, 3px 0 0 #FFFFFF, -3px 0 0 #FFFFFF, 0 12px 30px rgba(13,79,43,0.32)",
+              }}
             >
-              <span className="text-[11px] tracking-[0.1em] text-white/75 group-hover:text-white transition-colors">
-                keep going
-              </span>
-              <span className="w-12 h-12 rounded-full bg-white/[0.12] hover:bg-white/[0.2] backdrop-blur-md border border-white/25 flex items-center justify-center transition-all group-hover:translate-y-0.5">
-                <ArrowDown className="w-4 h-4 text-white" />
-              </span>
-            </a>
+              GATHERING
+            </h1>
+
+            {/* Forest-Green Brush Ribbon: 📍 PANGALENGAN */}
+            <div
+              className="mt-1.5 inline-flex items-center gap-2 px-7 sm:px-9 py-2 bg-[#0D4F2B] text-white font-extrabold uppercase text-lg sm:text-2xl tracking-[0.12em] shadow-[0_12px_30px_rgba(13,79,43,0.35)] -rotate-1"
+              style={{
+                borderRadius: "24px 14px 26px 16px / 14px 22px 12px 24px",
+              }}
+            >
+              <MapPin className="w-5 h-5 sm:w-6 sm:h-6 text-[#FACC15] fill-[#FACC15]/20 shrink-0" />
+              <span>PANGALENGAN</span>
+            </div>
           </motion.div>
+
+          {/* LAYER 2 (FOREGROUND LEFT): Rustic Wooden Signpost from Catalog Page 1 */}
+          <motion.div
+            style={{ y: signpostY }}
+            animate={{ x: mouse.x * 26 }}
+            transition={{ type: "spring", stiffness: 130, damping: 20 }}
+            className="hidden lg:flex flex-col items-start absolute left-6 xl:left-10 bottom-[190px] z-20 pointer-events-none select-none"
+          >
+            <div className="relative pl-3">
+              {/* Timber Post */}
+              <div className="absolute left-12 top-0 bottom-[-90px] w-4 rounded-t-md bg-gradient-to-r from-[#5C3317] via-[#7A4622] to-[#4A2710] shadow-lg" />
+              <div className="relative z-10 space-y-1.5">
+                {SIGNPOST_BOARDS.map((b) => (
+                  <div
+                    key={b.label}
+                    style={{ transform: `rotate(${b.rot}deg)` }}
+                    className="px-4 py-1.5 bg-gradient-to-r from-[#7B4725] to-[#5E3418] border border-[#9E653E]/50 text-[#FFFDF5] text-xs font-extrabold tracking-[0.14em] uppercase shadow-[0_6px_16px_rgba(0,0,0,0.35)] rounded-sm"
+                  >
+                    {b.label}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+
+          {/* LAYER 3 (FOREGROUND TRANSPARENT PNG): Team Sitting on Grass Raising Hands! */}
+          <motion.div
+            style={{ y: teamY, scale: teamScale }}
+            animate={{ x: mouse.x * 36 }}
+            transition={{ type: "spring", stiffness: 130, damping: 20 }}
+            className="relative z-20 w-full flex justify-center items-end mt-auto pointer-events-none select-none"
+          >
+            <img
+              src="/images/astrajingga-team-fg.png"
+              alt="Tim Gathering Pangalengan Bersama Astrajingga Tour"
+              className="w-[106%] max-w-[1220px] h-auto object-contain object-bottom drop-shadow-[0_-8px_24px_rgba(13,79,43,0.28)] translate-y-10 sm:translate-y-12"
+            />
+          </motion.div>
+
+          {/* LAYER 4 (FOREGROUND FLOATING POLAROID STRIP + GOLDEN/EMERALD CATALOG CURVE) */}
+          <div className="relative z-30 w-full">
+            {/* Floating Tilted Polaroid Cards */}
+            <motion.div
+              style={{ y: polaroidY }}
+              animate={{ x: mouse.x * 42 }}
+              transition={{ type: "spring", stiffness: 140, damping: 22 }}
+              className="hidden sm:flex items-center justify-center gap-5 -mb-10 px-6 relative z-30"
+            >
+              {POLAROIDS.map((pol) => (
+                <motion.a
+                  key={pol.caption}
+                  href="#paket"
+                  whileHover={{ scale: 1.08, rotate: 0, y: -8 }}
+                  style={{ rotate: `${pol.rot}deg` }}
+                  className="w-40 md:w-48 p-2 pb-3 bg-white rounded-md shadow-[0_18px_38px_rgba(0,0,0,0.35)] border border-slate-200 transition-shadow hover:shadow-[0_24px_50px_rgba(0,0,0,0.45)]"
+                >
+                  <div className="h-24 md:h-28 w-full overflow-hidden rounded-sm">
+                    <img
+                      src={pol.src}
+                      alt={pol.caption}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <p className="text-[10px] font-bold text-[#0D4F2B] text-center mt-1.5 tracking-tight">
+                    {pol.caption}
+                  </p>
+                </motion.a>
+              ))}
+            </motion.div>
+
+            {/* Exact Catalog Golden-Yellow + Forest-Emerald Bottom Wave Banner */}
+            <div className="relative bg-[#0D4F2B] pt-7 pb-4 px-5 sm:px-10 border-t-[6px] border-[#FACC15] shadow-[0_-16px_40px_rgba(13,79,43,0.4)]">
+              <div className="max-w-[1360px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+                {/* Left: Start Bandung & Jabodetabek Badge */}
+                <div className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-white text-[#0D4F2B] shadow-md">
+                  <MapPin className="w-4 h-4 text-[#0D4F2B] shrink-0" />
+                  <span className="text-xs sm:text-sm font-black uppercase tracking-wide">
+                    Start Bandung &amp; Jabodetabek
+                  </span>
+                </div>
+
+                {/* Center: Catalog Tagline */}
+                <p
+                  className="text-xl sm:text-2xl text-[#FEF9C3] text-center"
+                  style={{ fontFamily: "var(--font-caveat), cursive" }}
+                >
+                  Bersama, Menciptakan Pengalaman Tak Terlupakan
+                </p>
+
+                {/* Right: Official Contact Pills */}
+                <div className="flex flex-wrap items-center justify-center gap-3 text-[11px] font-semibold text-emerald-100">
+                  <span className="inline-flex items-center gap-1">
+                    <Instagram className="w-3.5 h-3.5 text-[#FACC15]" />
+                    @astrajingga_tour
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Globe className="w-3.5 h-3.5 text-[#FACC15]" />
+                    www.astrajingga-tour.com
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* SECTION 2: CALM CHARCOAL & AMBER GATHERING PACKAGES */}
-      <section
-        id="packages"
-        className="py-24 px-5 sm:px-10 bg-[#141618] border-t border-white/10"
-      >
+      {/* ===================================================================== */}
+      {/* SECTION 2: BRIGHT CATALOG-THEMED PACKAGE SHOWCASE (3D TILT CARDS)     */}
+      {/* ===================================================================== */}
+      <section id="paket" className="py-20 px-5 sm:px-10 bg-[#F3FAF6]">
         <div className="max-w-[1360px] mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
-            <div className="space-y-2">
-              <p className="text-[11px] uppercase tracking-[0.26em] text-[#D99B26]">
-                Official Catalog · Valid s/d 20 Des 2027
-              </p>
-              <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-white">
-                Curated Pangalengan Retreats.
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div>
+              <span className="inline-block px-3.5 py-1 rounded-full bg-[#FACC15] text-[#0D4F2B] text-xs font-extrabold tracking-[0.14em] uppercase mb-2.5">
+                Katalog Resmi · Valid s/d 20 Desember 2027
+              </span>
+              <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-[#0D4F2B]">
+                Pilih Paket Gathering Pangalengan
               </h2>
             </div>
 
-            <div className="inline-flex p-1.5 rounded-full bg-[#1C1F22] border border-white/10 self-start">
+            {/* Duration Switcher */}
+            <div className="inline-flex p-1.5 rounded-full bg-[#0D4F2B] shadow-md self-start">
               <button
                 onClick={() => handleDurationSwitch("1D")}
-                className={`px-5 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
                   duration === "1D"
-                    ? "bg-white text-[#141618] font-semibold"
-                    : "text-white/70 hover:text-white"
+                    ? "bg-[#FACC15] text-[#0D4F2B] shadow-sm"
+                    : "text-white/85 hover:text-white"
                 }`}
               >
-                One Day Tour (3)
+                One Day Tour (3 Paket)
               </button>
               <button
                 onClick={() => handleDurationSwitch("2D1N")}
-                className={`px-5 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
                   duration === "2D1N"
-                    ? "bg-white text-[#141618] font-semibold"
-                    : "text-white/70 hover:text-white"
+                    ? "bg-[#FACC15] text-[#0D4F2B] shadow-sm"
+                    : "text-white/85 hover:text-white"
                 }`}
               >
-                2 Hari 1 Malam (3)
+                2 Hari 1 Malam (3 Paket)
               </button>
             </div>
           </div>
@@ -348,100 +487,132 @@ export default function AstrajinggaTourPage() {
               const isSelected = pkg.id === activePkg.id;
               const lowest = pkg.prices[pkg.prices.length - 1];
               return (
-                <TiltCard
+                <Tilt3DCard
                   key={pkg.id}
-                  className={`rounded-[26px] p-6 sm:p-7 border transition-all flex flex-col justify-between ${
+                  className={`rounded-[26px] p-6 sm:p-7 border-2 transition-all flex flex-col justify-between ${
                     isSelected
-                      ? "bg-[#1C221E] border-[#D99B26]/75 shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
-                      : "bg-[#1A1D20] border-white/10 hover:border-white/25"
+                      ? "bg-[#0D4F2B] text-white border-[#FACC15] shadow-[0_24px_55px_rgba(13,79,43,0.28)]"
+                      : "bg-white text-[#0B3B21] border-[#0D4F2B]/15 hover:border-[#0D4F2B]/45 shadow-sm"
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-4">
-                      <span className="text-[10px] tracking-[0.2em] uppercase text-[#D99B26] font-semibold">
+                      <span
+                        className={`px-3 py-1 rounded-full text-[10px] font-extrabold tracking-[0.14em] uppercase ${
+                          isSelected
+                            ? "bg-[#FACC15] text-[#0D4F2B]"
+                            : "bg-[#B91C1C] text-white"
+                        }`}
+                      >
                         {pkg.code}
                       </span>
-                      <span className="text-[11px] text-white/55">
+                      <span
+                        className={`text-[11px] font-bold ${
+                          isSelected ? "text-[#FEF08A]" : "text-[#0F4C81]"
+                        }`}
+                      >
                         {pkg.highlight}
                       </span>
                     </div>
 
-                    <h3 className="text-2xl font-medium tracking-tight text-white">
-                      {pkg.name}
-                    </h3>
-                    <p className="text-sm text-white/60 mt-2 leading-relaxed">
+                    <h3 className="text-2xl font-black">{pkg.name}</h3>
+                    <p
+                      className={`text-sm mt-2 leading-relaxed ${
+                        isSelected ? "text-emerald-100" : "text-slate-600"
+                      }`}
+                    >
                       {pkg.subtitle}
                     </p>
 
-                    <div className="mt-6 space-y-2.5">
+                    <div className="mt-5 space-y-2.5">
                       {pkg.activities.map((act) => (
                         <div
                           key={act}
-                          className="flex items-center gap-2.5 text-xs sm:text-sm text-white/85"
+                          className="flex items-center gap-2 text-xs sm:text-sm font-medium"
                         >
-                          <CheckCircle2 className="w-4 h-4 text-[#D99B26] shrink-0" />
+                          <CheckCircle2
+                            className={`w-4 h-4 shrink-0 ${
+                              isSelected ? "text-[#FACC15]" : "text-[#0D4F2B]"
+                            }`}
+                          />
                           <span>{act}</span>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <div className="mt-8 pt-5 border-t border-white/10">
-                    <p className="text-[11px] text-white/50">
-                      Starting from (55 PAX · Start Bandung)
+                  <div
+                    className={`mt-7 pt-5 border-t ${
+                      isSelected ? "border-white/15" : "border-slate-200"
+                    }`}
+                  >
+                    <p
+                      className={`text-[11px] font-semibold ${
+                        isSelected ? "text-emerald-200" : "text-slate-500"
+                      }`}
+                    >
+                      Mulai dari (55 PAX · Start Bandung)
                     </p>
-                    <p className="text-2xl font-semibold text-white mt-0.5 mb-5">
+                    <p
+                      className={`text-2xl font-black mt-0.5 mb-4 ${
+                        isSelected ? "text-[#FACC15]" : "text-[#0D4F2B]"
+                      }`}
+                    >
                       {formatIDR(lowest.bandung)}
-                      <span className="text-xs font-normal text-white/55">
+                      <span className="text-xs font-medium opacity-80">
                         {" "}
                         / pax
                       </span>
                     </p>
                     <a
-                      href="#calculator"
+                      href="#kalkulator"
                       onClick={() => setSelectedPkgId(pkg.id)}
-                      className={`w-full inline-flex items-center justify-center gap-2 py-3 rounded-full text-xs font-semibold transition-all ${
+                      className={`w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl text-xs font-extrabold transition-all ${
                         isSelected
-                          ? "bg-white text-[#141618]"
-                          : "bg-white/10 hover:bg-white/15 text-white border border-white/15"
+                          ? "bg-[#FACC15] hover:bg-[#fde047] text-[#0D4F2B]"
+                          : "bg-[#0D4F2B] hover:bg-[#093A20] text-white"
                       }`}
                     >
                       <span>
                         {isSelected
-                          ? "Selected · Calculate Budget"
-                          : "Select & Configure"}
+                          ? "Terpilih · Lihat Tabel & Hitung Harga"
+                          : "Pilih & Hitung Harga"}
                       </span>
                       <ArrowUpRight className="w-4 h-4" />
                     </a>
                   </div>
-                </TiltCard>
+                </Tilt3DCard>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* SECTION 3: INTERACTIVE PAX CALCULATOR & ITINERARY */}
+      {/* ===================================================================== */}
+      {/* SECTION 3: INTERACTIVE PAX CALCULATOR, CATALOG TABLE & ITINERARY      */}
+      {/* ===================================================================== */}
       <section
-        id="calculator"
-        className="py-24 px-5 sm:px-10 bg-[#181B1E] border-t border-white/10"
+        id="kalkulator"
+        className="py-20 px-5 sm:px-10 bg-white border-t border-emerald-900/10"
       >
         <div className="max-w-[1360px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 rounded-[28px] p-6 sm:p-8 bg-[#141618] border border-white/10 space-y-7">
+          {/* Left: Calculator Controls + Catalog Price Matrix */}
+          <div className="lg:col-span-7 rounded-[28px] p-6 sm:p-8 bg-[#F3FAF6] border-2 border-[#0D4F2B]/15 space-y-6">
             <div>
-              <span className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.22em] text-[#D99B26] uppercase font-semibold">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Real Catalog Budget Estimator</span>
+              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold tracking-[0.18em] text-[#0F4C81] uppercase">
+                <Sparkles className="w-3.5 h-3.5 text-[#D97706]" />
+                <span>Kalkulator Instan · Harga Resmi Katalog</span>
               </span>
-              <h3 className="text-2xl sm:text-3xl font-medium text-white mt-2">
-                {activePkg.name} ·{" "}
-                {duration === "1D" ? "One Day Tour" : "2 Hari 1 Malam"}
+              <h3 className="text-2xl sm:text-3xl font-black text-[#0D4F2B] mt-1.5">
+                {activePkg.name} (
+                {duration === "1D" ? "One Day Tour" : "2 Hari 1 Malam"})
               </h3>
             </div>
 
+            {/* 1. Kota Penjemputan */}
             <div>
-              <label className="block text-[11px] uppercase tracking-[0.18em] text-white/55 mb-2.5">
-                01 · Departure City
+              <label className="block text-xs font-extrabold text-[#0D4F2B] uppercase tracking-wider mb-2.5">
+                1. Kota Penjemputan
               </label>
               <div className="grid grid-cols-2 gap-3">
                 {(
@@ -453,10 +624,10 @@ export default function AstrajinggaTourPage() {
                   <button
                     key={item.id}
                     onClick={() => setOrigin(item.id)}
-                    className={`p-3.5 rounded-2xl text-xs sm:text-sm font-medium border transition-all cursor-pointer ${
+                    className={`p-3.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition-all cursor-pointer ${
                       origin === item.id
-                        ? "bg-white text-[#141618] border-white font-semibold"
-                        : "bg-white/[0.03] text-white/80 border-white/10 hover:border-white/25"
+                        ? "bg-[#0D4F2B] text-[#FACC15] border-[#0D4F2B]"
+                        : "bg-white text-[#0D4F2B] border-[#0D4F2B]/15 hover:border-[#0D4F2B]/40"
                     }`}
                   >
                     {item.label}
@@ -465,19 +636,20 @@ export default function AstrajinggaTourPage() {
               </div>
             </div>
 
+            {/* 2. Jumlah Peserta (PAX) */}
             <div>
-              <label className="block text-[11px] uppercase tracking-[0.18em] text-white/55 mb-2.5">
-                02 · Group Size (PAX)
+              <label className="block text-xs font-extrabold text-[#0D4F2B] uppercase tracking-wider mb-2.5">
+                2. Jumlah Peserta (PAX)
               </label>
               <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
                 {activePkg.prices.map((row) => (
                   <button
                     key={row.pax}
                     onClick={() => setSelectedPax(row.pax)}
-                    className={`py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                    className={`py-2.5 rounded-xl text-xs font-extrabold border-2 transition-all cursor-pointer ${
                       selectedPax === row.pax
-                        ? "bg-[#D99B26] text-[#141618] border-[#D99B26]"
-                        : "bg-white/[0.03] text-white/80 border-white/10 hover:border-white/30"
+                        ? "bg-[#FACC15] text-[#0D4F2B] border-[#0D4F2B]"
+                        : "bg-white text-[#0D4F2B] border-[#0D4F2B]/15 hover:border-[#0D4F2B]/45"
                     }`}
                   >
                     {row.pax}
@@ -486,9 +658,10 @@ export default function AstrajinggaTourPage() {
               </div>
             </div>
 
+            {/* 3. Tambahan Opsional */}
             <div>
-              <label className="block text-[11px] uppercase tracking-[0.18em] text-white/55 mb-2.5">
-                03 · Optional Retreat Add-ons
+              <label className="block text-xs font-extrabold text-[#0D4F2B] uppercase tracking-wider mb-2.5">
+                3. Tambahan Opsional (Sesuai Katalog)
               </label>
               <div className="space-y-2.5">
                 {OPTIONAL_ADDONS.map((addon) => {
@@ -496,13 +669,13 @@ export default function AstrajinggaTourPage() {
                   return (
                     <div
                       key={addon.id}
-                      className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/[0.025] border border-white/10"
+                      className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-white border border-[#0D4F2B]/15"
                     >
                       <div>
-                        <p className="text-sm font-medium text-white">
+                        <p className="text-sm font-extrabold text-[#0D4F2B]">
                           {addon.name}
                         </p>
-                        <p className="text-xs text-white/55">
+                        <p className="text-xs text-slate-500">
                           {formatIDR(addon.price)} / {addon.unit}
                         </p>
                       </div>
@@ -514,11 +687,11 @@ export default function AstrajinggaTourPage() {
                               [addon.id]: Math.max(0, (prev[addon.id] || 0) - 1),
                             }))
                           }
-                          className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold cursor-pointer"
+                          className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0D4F2B] font-black cursor-pointer"
                         >
                           -
                         </button>
-                        <span className="w-6 text-center text-sm font-semibold text-[#D99B26]">
+                        <span className="w-6 text-center text-sm font-black text-[#0D4F2B]">
                           {qty}
                         </span>
                         <button
@@ -528,7 +701,7 @@ export default function AstrajinggaTourPage() {
                               [addon.id]: (prev[addon.id] || 0) + 1,
                             }))
                           }
-                          className="w-8 h-8 rounded-full bg-white text-[#141618] font-semibold cursor-pointer"
+                          className="w-8 h-8 rounded-lg bg-[#0D4F2B] text-[#FACC15] font-black cursor-pointer"
                         >
                           +
                         </button>
@@ -539,20 +712,21 @@ export default function AstrajinggaTourPage() {
               </div>
             </div>
 
-            <div id="itinerary" className="pt-4 border-t border-white/10 space-y-4">
-              <p className="text-[11px] font-semibold tracking-[0.22em] text-[#D99B26] uppercase flex items-center gap-2">
+            {/* Itinerary Breakdown */}
+            <div className="pt-4 border-t border-[#0D4F2B]/15 space-y-4">
+              <p className="text-xs font-extrabold tracking-[0.18em] text-[#0F4C81] uppercase flex items-center gap-2">
                 <Calendar className="w-4 h-4" />
-                <span>Itinerary · {activePkg.name}</span>
+                <span>Rundown / Itinerary {activePkg.name}</span>
               </p>
               {activePkg.itinerary.map((day) => (
                 <div
                   key={day.day}
-                  className="rounded-2xl p-5 bg-white/[0.025] border border-white/10 space-y-2.5"
+                  className="rounded-2xl p-4 bg-white border border-[#0D4F2B]/15 space-y-2"
                 >
-                  <p className="text-xs font-semibold text-[#D99B26] uppercase">
+                  <p className="text-xs font-black text-[#0D4F2B] uppercase">
                     {day.day}
                   </p>
-                  <ul className="space-y-1.5 text-xs sm:text-sm text-white/75 list-disc pl-4">
+                  <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700 list-disc pl-4">
                     {day.items.map((line) => (
                       <li key={line}>{line}</li>
                     ))}
@@ -562,39 +736,41 @@ export default function AstrajinggaTourPage() {
             </div>
           </div>
 
-          {/* Right Summary Panel */}
-          <div className="lg:col-span-5 rounded-[28px] p-6 sm:p-8 bg-[#141618] border border-[#D99B26]/35 shadow-[0_24px_70px_rgba(0,0,0,0.5)] sticky top-8 space-y-5">
+          {/* Right: Deep Emerald Summary Card */}
+          <div className="lg:col-span-5 rounded-[28px] p-6 sm:p-8 bg-[#0D4F2B] text-white border-4 border-[#FACC15] shadow-[0_24px_65px_rgba(13,79,43,0.28)] sticky top-20 space-y-5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold tracking-[0.2em] text-[#D99B26] uppercase">
-                Retreat Estimate
+              <span className="text-xs font-extrabold tracking-[0.18em] text-[#FACC15] uppercase">
+                Ringkasan Estimasi
               </span>
-              <span className="inline-flex items-center gap-1 text-xs text-white/75">
-                <Users className="w-3.5 h-3.5 text-[#D99B26]" />
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-white">
+                <Users className="w-3.5 h-3.5 text-[#FACC15]" />
                 {selectedPax} PAX
               </span>
             </div>
 
-            <div className="space-y-3 text-sm border-y border-white/10 py-5">
+            <div className="space-y-3 text-sm border-y border-white/15 py-5">
               <div className="flex justify-between">
-                <span className="text-white/60">Package</span>
-                <span className="font-medium text-white">{activePkg.name}</span>
+                <span className="text-emerald-100/80">Paket</span>
+                <span className="font-bold text-white">{activePkg.name}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-white/60">Rate / Pax</span>
-                <span className="font-medium text-white">
+                <span className="text-emerald-100/80">Harga / Peserta</span>
+                <span className="font-bold text-white">
                   {formatIDR(pricePerPax)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-white/60">Subtotal ({selectedPax} PAX)</span>
-                <span className="font-medium text-white">
+                <span className="text-emerald-100/80">
+                  Subtotal ({selectedPax} PAX)
+                </span>
+                <span className="font-bold text-white">
                   {formatIDR(baseTotal)}
                 </span>
               </div>
               {addonTotal > 0 && (
                 <div className="flex justify-between">
-                  <span className="text-white/60">Optional Add-ons</span>
-                  <span className="font-medium text-[#D99B26]">
+                  <span className="text-emerald-100/80">Tambahan Opsional</span>
+                  <span className="font-bold text-[#FACC15]">
                     {formatIDR(addonTotal)}
                   </span>
                 </div>
@@ -602,12 +778,23 @@ export default function AstrajinggaTourPage() {
             </div>
 
             <div>
-              <p className="text-xs text-white/55">
-                Total Estimate · No Hidden Cost
+              <p className="text-xs text-emerald-100/80">
+                Total Estimasi · Harga Mengikat (No Hidden Cost)
               </p>
-              <p className="text-3xl sm:text-4xl font-semibold text-white mt-1">
+              <p className="text-3xl sm:text-4xl font-black text-[#FACC15] mt-1">
                 {formatIDR(grandTotal)}
               </p>
+            </div>
+
+            <div className="space-y-2 text-xs text-emerald-50">
+              <div className="flex items-center gap-2">
+                <Camera className="w-4 h-4 text-[#FACC15] shrink-0" />
+                <span>Sudah termasuk Photo, Videographer &amp; Video Drone</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-[#FACC15] shrink-0" />
+                <span>Asuransi standar, River Guide &amp; Team Rescue</span>
+              </div>
             </div>
 
             <a
@@ -616,15 +803,15 @@ export default function AstrajinggaTourPage() {
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 py-4 rounded-full bg-white hover:bg-[#F5F5F4] text-[#141618] text-sm font-semibold transition-all"
+              className="w-full inline-flex items-center justify-center gap-2 py-4 rounded-2xl bg-[#FACC15] hover:bg-[#fde047] text-[#0D4F2B] text-sm font-black transition-all shadow-lg"
             >
               <Phone className="w-4 h-4" />
-              <span>Reserve via WhatsApp</span>
+              <span>Booking Sekarang via WhatsApp</span>
             </a>
 
-            <p className="text-[11px] text-white/50 text-center">
-              PT. Astrajingga Ceria Wisata · Hotline +62 85795111522 · Built by{" "}
-              <Link href="/" className="text-[#D99B26] underline">
+            <p className="text-[11px] text-emerald-100/75 text-center">
+              Hotline resmi: +62 85795111522 · Web App Demo by{" "}
+              <Link href="/" className="text-[#FACC15] underline font-bold">
                 DivergixStudio
               </Link>
             </p>
@@ -632,18 +819,20 @@ export default function AstrajinggaTourPage() {
         </div>
       </section>
 
-      {/* SECTION 4: INCLUDED FACILITIES */}
+      {/* ===================================================================== */}
+      {/* SECTION 4: INCLUDED FACILITIES & TERMS (CATALOG EMERALD FOOTER)       */}
+      {/* ===================================================================== */}
       <section
-        id="facilities"
-        className="py-20 px-5 sm:px-10 bg-[#141618] border-t border-white/10"
+        id="fasilitas"
+        className="py-20 px-5 sm:px-10 bg-[#0D4F2B] text-white border-t-[6px] border-[#FACC15]"
       >
         <div className="max-w-[1360px] mx-auto space-y-10">
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.24em] text-[#D99B26] uppercase mb-2">
-              All-Inclusive Transparency
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-medium text-white">
-              Everything Included in Your Retreat
+            <span className="inline-block px-3.5 py-1 rounded-full bg-[#FACC15] text-[#0D4F2B] text-xs font-extrabold uppercase tracking-wider mb-2.5">
+              Fasilitas Lengkap · No Hidden Cost
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-black text-white">
+              Semua Sudah Termasuk Dalam Paket
             </h2>
           </div>
 
@@ -651,24 +840,24 @@ export default function AstrajinggaTourPage() {
             {INCLUDED_FACILITIES.map((item) => (
               <div
                 key={item}
-                className="flex items-start gap-3 p-4 rounded-2xl bg-white/[0.025] border border-white/10 text-sm text-white/80"
+                className="flex items-start gap-3 p-4 rounded-2xl bg-white/10 border border-white/15 text-sm text-emerald-50"
               >
-                <CheckCircle2 className="w-4 h-4 text-[#D99B26] shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-[#FACC15] shrink-0 mt-0.5" />
                 <span>{item}</span>
               </div>
             ))}
           </div>
 
-          <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
+          <div className="pt-8 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-emerald-100/80">
             <p>
               PT. Astrajingga Ceria Wisata · www.astrajingga-tour.com ·
-              @astrajingga_tour
+              @astrajingga_tour · Valid s/d 20 Desember 2027
             </p>
             <Link
               href="/#work"
-              className="text-white hover:text-[#D99B26] transition-colors font-medium"
+              className="text-[#FACC15] hover:underline font-bold"
             >
-              ← Return to DivergixStudio HQ
+              ← Kembali ke DivergixStudio HQ
             </Link>
           </div>
         </div>
