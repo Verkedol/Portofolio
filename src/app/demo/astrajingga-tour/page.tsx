@@ -361,17 +361,28 @@ export default function AstrajinggaTourPage() {
             </div>
           </motion.div>
 
-          {/* LAYER 3 (FOREGROUND TRANSPARENT PNG): Team Sitting on Grass Raising Hands! */}
+          {/* LAYER 3 (FOREGROUND TRANSPARENT PNG + SEAMLESS FULL-BLEED GRASS GROUND) */}
           <motion.div
             style={{ y: teamY, scale: teamScale }}
             animate={{ x: mouse.x * 36 }}
             transition={{ type: "spring", stiffness: 130, damping: 20 }}
-            className="relative z-20 w-full flex justify-center items-end mt-auto pointer-events-none select-none -mb-8"
+            className="relative z-20 w-full flex justify-center items-end mt-auto pointer-events-none select-none -mb-14"
           >
+            {/* Full-bleed edge-to-edge seamless grass extension (spans beyond 100vw so mouse parallax never shows a crop edge) */}
+            <div
+              aria-hidden="true"
+              className="absolute -left-[18vw] -right-[18vw] bottom-[-44px] h-[44%] z-0"
+              style={{
+                backgroundImage: "url('/images/astrajingga-grass-strip.png')",
+                backgroundRepeat: "repeat-x",
+                backgroundPosition: "bottom center",
+                backgroundSize: "auto 100%",
+              }}
+            />
             <img
               src="/images/astrajingga-team-fg.png"
               alt="Tim Gathering Pangalengan Bersama Astrajingga Tour"
-              className="w-[104%] max-w-[1160px] max-h-[45vh] object-contain object-bottom drop-shadow-[0_-8px_24px_rgba(13,79,43,0.28)]"
+              className="relative z-10 w-full max-w-[1280px] max-h-[48vh] object-contain object-bottom drop-shadow-[0_-8px_24px_rgba(13,79,43,0.28)]"
             />
           </motion.div>
 
