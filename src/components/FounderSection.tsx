@@ -68,8 +68,8 @@ export function FounderSection() {
                   DivergixStudio HQ
                 </p>
               </div>
-              <span className="glass-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] text-slate-200">
-                <ShieldCheck className="w-3.5 h-3.5 text-sky-300" />
+              <span className="glass-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] text-slate-200 whitespace-nowrap shrink-0">
+                <ShieldCheck className="w-3.5 h-3.5 text-sky-300 shrink-0" />
                 <span>Verified HQ</span>
               </span>
             </div>

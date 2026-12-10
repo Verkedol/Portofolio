@@ -235,7 +235,7 @@ export function CapabilitiesSection() {
           </div>
         </motion.div>
 
-        <p className="mt-8 text-[12px] tracking-[0.2em] uppercase text-slate-500">
+        <p className="mt-16 sm:mt-20 text-[12px] tracking-[0.2em] uppercase text-slate-500">
           Hover over the monolith card to inspect neural wireframe
         </p>
       </div>

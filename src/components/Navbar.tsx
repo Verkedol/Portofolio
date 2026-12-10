@@ -44,7 +44,7 @@ export function Navbar() {
   };
 
   return (
-    <header className="fixed top-0 inset-x-0 z-50 px-4 sm:px-8 pt-5 pointer-events-none">
+    <header className="fixed top-0 inset-x-0 z-50 px-4 sm:px-8 pt-5 pb-4 bg-gradient-to-b from-[#04060A]/85 via-[#04060A]/35 to-transparent pointer-events-none">
       <div className="max-w-[1400px] mx-auto flex items-center justify-between gap-4">
         {/* Left: Brand */}
         <a

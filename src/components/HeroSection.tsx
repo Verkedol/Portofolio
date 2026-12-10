@@ -32,12 +32,12 @@ export function HeroSection() {
   return (
     <section
       id="studio"
-      className="relative min-h-screen w-full flex flex-col justify-between overflow-hidden pt-28 pb-12 px-5 sm:px-10"
+      className="relative min-h-screen w-full flex flex-col justify-between overflow-hidden pt-24 pb-9 px-5 sm:px-10"
     >
       <HeroAtmosphere />
 
       {/* Centerpiece: Upright Translucent Crystal/Glass Monolith Card */}
-      <div className="relative z-10 flex-1 flex items-center justify-center py-8 sm:py-12">
+      <div className="relative z-10 flex-1 flex items-center justify-center py-4 sm:py-6">
         <motion.div
           initial={{ opacity: 0, y: 26, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -64,7 +64,7 @@ export function HeroSection() {
               rotateY: tilt.rotateY,
             }}
             transition={{ type: "spring", stiffness: 220, damping: 24 }}
-            className="relative w-[235px] sm:w-[270px] h-[365px] sm:h-[420px] rounded-[24px] overflow-hidden cursor-pointer select-none"
+            className="relative w-[225px] sm:w-[255px] h-[340px] sm:h-[380px] rounded-[24px] overflow-hidden cursor-pointer select-none"
             style={{
               background:
                 "linear-gradient(155deg, rgba(255,255,255,0.14) 0%, rgba(125,211,252,0.06) 28%, rgba(11,20,36,0.34) 68%, rgba(4,6,10,0.58) 100%)",
