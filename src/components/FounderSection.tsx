@@ -47,7 +47,7 @@ export function FounderSection() {
 
             <img
               src="/images/founder-portrait.jpg"
-              alt="Founder of DivergixStudio"
+              alt="Yusup Suryadi — Founder of DivergixStudio"
               className="w-full h-[500px] sm:h-[560px] object-cover object-top"
             />
 
@@ -65,7 +65,7 @@ export function FounderSection() {
                   Founder &amp; Principal Architect
                 </p>
                 <p className="text-lg font-medium text-white mt-0.5">
-                  DivergixStudio HQ
+                  Yusup Suryadi
                 </p>
               </div>
               <span className="glass-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] text-slate-200 whitespace-nowrap shrink-0">
@@ -94,9 +94,10 @@ export function FounderSection() {
           </h2>
 
           <p className="text-base sm:text-[17px] leading-[1.72] text-slate-300 max-w-2xl">
-            DivergixStudio was founded on a simple conviction: the next wave of
-            category-defining companies will not choose between world-class
-            aesthetics and deep AI engineering—they will fuse both from day one.
+            Founded by <span className="text-white font-medium">Yusup Suryadi</span>,
+            DivergixStudio was built on a clear conviction: the next wave of
+            category-defining brands will not choose between luxury design and
+            autonomous AI engineering—they will fuse both from day one.
           </p>
 
           <p className="text-sm sm:text-[15px] leading-[1.72] text-slate-400 max-w-2xl">
@@ -120,13 +121,24 @@ export function FounderSection() {
             ))}
           </div>
 
-          <div className="pt-2">
+          <div className="pt-2 flex flex-wrap items-center gap-3">
             <a
-              href="#contact"
+              href="https://wa.me/6283177037431?text=Hi%20Yusup%2C%20I%27d%20like%20to%20discuss%20a%20project%20with%20DivergixStudio."
+              target="_blank"
+              rel="noopener noreferrer"
               className="btn-metallic inline-flex items-center gap-2 px-6 py-3 rounded-full text-[14px] font-semibold tracking-tight"
             >
-              <span>Work Directly With HQ</span>
+              <span>Connect With Yusup</span>
               <ArrowUpRight className="w-4 h-4" />
+            </a>
+            <a
+              href="https://instagram.com/yusup.suryadi2710"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="glass-pill inline-flex items-center gap-2 px-5 py-3 rounded-full text-[13px] font-medium text-slate-200 hover:text-white hover:border-sky-300/35 transition-all"
+            >
+              <span>@yusup.suryadi2710</span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-sky-300" />
             </a>
           </div>
         </motion.div>

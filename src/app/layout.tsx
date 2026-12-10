@@ -9,9 +9,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "DivergixStudio — Design Studio, Web App & AI Agency HQ",
+  title: "DivergixStudio — Yusup Suryadi | Web App Studio & AI Agency HQ",
   description:
-    "DivergixStudio is a flagship design studio, web application engineering house, and autonomous AI agency building zero-limit digital products worldwide.",
+    "DivergixStudio by Yusup Suryadi — flagship design studio, web application engineering house, and autonomous agentic AI agency.",
 };
 
 export default function RootLayout({
