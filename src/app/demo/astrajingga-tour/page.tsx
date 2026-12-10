@@ -15,7 +15,6 @@ import {
   Camera,
   ShieldCheck,
   Instagram,
-  Globe,
 } from "lucide-react";
 import {
   ASTRAJINGGA_PACKAGES,
@@ -198,7 +197,7 @@ export default function AstrajinggaTourPage() {
             </div>
           </div>
 
-          <nav className="hidden md:flex items-center gap-6 text-xs font-bold text-emerald-50">
+          <nav className="hidden lg:flex items-center gap-5 text-xs font-bold text-emerald-50 whitespace-nowrap">
             <a
               href="#peta-perjalanan"
               className="hover:text-[#FACC15] transition-colors"
@@ -214,25 +213,21 @@ export default function AstrajinggaTourPage() {
             >
               Kalkulator PAX
             </a>
-            <a
-              href="#fasilitas"
+            <Link
+              href="/demo/astrajingga-tour/kontak"
               className="hover:text-[#FACC15] transition-colors"
             >
-              Fasilitas &amp; S&amp;K
-            </a>
+              Kontak &amp; Sosmed
+            </Link>
           </nav>
 
-          <a
-            href={`https://wa.me/6285795111522?text=${encodeURIComponent(
-              waMessage
-            )}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FACC15] hover:bg-[#fde047] text-[#0A3B20] text-xs font-extrabold shadow-sm transition-colors"
+          <Link
+            href="/demo/astrajingga-tour/kontak"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FACC15] hover:bg-[#fde047] text-[#0A3B20] text-xs font-extrabold shadow-sm transition-colors whitespace-nowrap shrink-0"
           >
             <Phone className="w-3.5 h-3.5" />
-            <span>+62 857-9511-1522</span>
-          </a>
+            <span>Kontak &amp; Sosmed</span>
+          </Link>
         </div>
       </header>
 
@@ -443,17 +438,14 @@ export default function AstrajinggaTourPage() {
                   Bersama, Menciptakan Pengalaman Tak Terlupakan
                 </p>
 
-                {/* Right: Official Contact Pills */}
-                <div className="flex flex-wrap items-center justify-center gap-3 text-[11px] font-semibold text-emerald-100">
-                  <span className="inline-flex items-center gap-1">
-                    <Instagram className="w-3.5 h-3.5 text-[#FACC15]" />
-                    @astrajingga_tour
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Globe className="w-3.5 h-3.5 text-[#FACC15]" />
-                    www.astrajingga-tour.com
-                  </span>
-                </div>
+                {/* Right: Dedicated Contact & Social Page CTA */}
+                <Link
+                  href="/demo/astrajingga-tour/kontak"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 hover:bg-[#FACC15] text-emerald-50 hover:text-[#0D4F2B] text-xs font-extrabold transition-colors"
+                >
+                  <Instagram className="w-3.5 h-3.5" />
+                  <span>Kontak &amp; Sosmed Resmi →</span>
+                </Link>
               </div>
             </div>
           </div>
@@ -873,15 +865,22 @@ export default function AstrajinggaTourPage() {
 
           <div className="pt-8 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-emerald-100/80">
             <p>
-              PT. Astrajingga Ceria Wisata · www.astrajingga-tour.com ·
-              @astrajingga_tour · Valid s/d 20 Desember 2027
+              PT. Astrajingga Ceria Wisata · Valid s/d 20 Desember 2027
             </p>
-            <Link
-              href="/#work"
-              className="text-[#FACC15] hover:underline font-bold"
-            >
-              ← Kembali ke DivergixStudio HQ
-            </Link>
+            <div className="flex items-center gap-5">
+              <Link
+                href="/demo/astrajingga-tour/kontak"
+                className="text-[#FACC15] hover:underline font-bold"
+              >
+                Halaman Kontak &amp; Sosmed →
+              </Link>
+              <Link
+                href="/#work"
+                className="text-white hover:text-[#FACC15] font-semibold"
+              >
+                ← DivergixStudio HQ
+              </Link>
+            </div>
           </div>
         </div>
       </section>
