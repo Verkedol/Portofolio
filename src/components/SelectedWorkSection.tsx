@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   ArrowUpRight,
@@ -10,11 +11,82 @@ import {
   Play,
   TrendingUp,
   Layers,
+  Compass,
+  Gamepad2,
+  UtensilsCrossed,
+  ExternalLink,
 } from "lucide-react";
 
-const PROJECTS = [
+type FilterType = "all" | "webapp" | "ai";
+
+interface ShowcaseItem {
+  id: string;
+  group: "webapp" | "ai";
+  category: string;
+  title: string;
+  description: string;
+  metrics: string;
+  stack: string[];
+  icon: React.ComponentType<{ className?: string }>;
+  href: string;
+  external?: boolean;
+  ctaLabel: string;
+  visualType:
+    | "astrajingga"
+    | "nusaforge"
+    | "umkm"
+    | "creator"
+    | "social"
+    | "branding";
+}
+
+const PROJECTS: ShowcaseItem[] = [
+  {
+    id: "astrajingga-tour",
+    group: "webapp",
+    category: "LIVE WEB APP · 3D PARALLAX TRAVEL",
+    title: "Astrajingga Tour — Gathering Pangalengan",
+    description:
+      "Interactive 3D parallax tour & corporate gathering web app for PT. Astrajingga Ceria Wisata with live 20–55 PAX budget calculator, 1D & 2D1N catalog, and 1-click WhatsApp booking.",
+    metrics: "6 Tour Packages · Live PAX Calculator",
+    stack: ["3D Parallax", "Next.js", "Live Calculator", "WhatsApp API"],
+    icon: Compass,
+    href: "/demo/astrajingga-tour",
+    ctaLabel: "Launch 3D Demo",
+    visualType: "astrajingga",
+  },
+  {
+    id: "nusaforge",
+    group: "webapp",
+    category: "LIVE PRODUCTION · GAMING MARKETPLACE",
+    title: "NusaForge — Multivendor Gaming Market",
+    description:
+      "Automated multivendor marketplace engineered for gamers with structured buy/sell workflows, vendor storefronts, automated order routing, and escrow-ready transaction flows.",
+    metrics: "Live at nusaforge.com · Multivendor Automation",
+    stack: ["Multivendor", "Automated Escrow", "Gamer Market", "Web App"],
+    icon: Gamepad2,
+    href: "https://nusaforge.com",
+    external: true,
+    ctaLabel: "Visit nusaforge.com",
+    visualType: "nusaforge",
+  },
+  {
+    id: "umkm-resto",
+    group: "webapp",
+    category: "LIVE WEB APP · UMKM POS & KITCHEN OS",
+    title: "UMKM Smart Resto — QR Meja to Kitchen",
+    description:
+      "Complete end-to-end F&B web app: QR table self-order, QRIS/cash payment, instant cashier notification, Kitchen Display System (KDS), delivery status, and automated admin stock control.",
+    metrics: "4 Connected Stations · Auto Stock Sync",
+    stack: ["QR Self-Order", "Cashier POS", "Kitchen KDS", "Admin Inventory"],
+    icon: UtensilsCrossed,
+    href: "/demo/umkm-resto",
+    ctaLabel: "Try Interactive POS",
+    visualType: "umkm",
+  },
   {
     id: "content-creator-agent",
+    group: "ai",
     category: "AGENTIC AI · CONTENT CREATOR",
     title: "Autonomous Content Creator Studio",
     description:
@@ -22,10 +94,13 @@ const PROJECTS = [
     metrics: "120+ assets/mo · 90% time saved",
     stack: ["AI Video Pipeline", "Script Agents", "Auto-Scheduler", "Next.js"],
     icon: Wand2,
-    visualType: "creator" as const,
+    href: "#contact",
+    ctaLabel: "Build Similar",
+    visualType: "creator",
   },
   {
     id: "social-marketing-agent",
+    group: "ai",
     category: "AI MARKETING · MULTI-CHANNEL",
     title: "Social Media Marketing & Growth Engine",
     description:
@@ -33,22 +108,132 @@ const PROJECTS = [
     metrics: "+340% organic reach · 24/7 active",
     stack: ["Multi-Agent AI", "Social APIs", "Campaign OS", "Analytics"],
     icon: Share2,
-    visualType: "social" as const,
+    href: "#contact",
+    ctaLabel: "Build Similar",
+    visualType: "social",
   },
   {
     id: "auto-branding-webapp",
-    category: "AUTO-BRANDING · WEB APP HQ",
+    group: "ai",
+    category: "AUTO-BRANDING · BRAND SYSTEM AI",
     title: "Automated Branding & Web App Suite",
     description:
-      "Intelligent brand engine & custom web app platform that generates cohesive brand kits, social templates, ad creatives, and landing pages locked to your visual identity.",
+      "Intelligent brand engine that generates cohesive brand kits, social templates, ad creatives, and landing pages automatically locked to your visual identity.",
     metrics: "100% brand consistency · 3× faster launch",
     stack: ["Brand AI", "Design Tokens", "Web App HQ", "Vercel Edge"],
     icon: Palette,
-    visualType: "branding" as const,
+    href: "#contact",
+    ctaLabel: "Build Similar",
+    visualType: "branding",
   },
 ];
 
-function ProjectVisual({ type }: { type: "creator" | "social" | "branding" }) {
+function ProjectVisual({ type }: { type: ShowcaseItem["visualType"] }) {
+  if (type === "astrajingga") {
+    return (
+      <div className="relative w-full h-56 rounded-2xl overflow-hidden bg-[#062114] border border-emerald-300/25">
+        <img
+          src="/images/astrajingga-hero.jpg"
+          alt="Astrajingga Tour Gathering Pangalengan"
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#04180E] via-[#04180E]/30 to-transparent" />
+        <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#FACC15] text-[#062114] text-[10px] font-extrabold tracking-wider uppercase">
+          3D Parallax Demo
+        </div>
+        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] text-emerald-50">
+          <span className="font-semibold">Situ Cileunca · Pangalengan</span>
+          <span className="text-[#FACC15] font-bold">1D &amp; 2D1N</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === "nusaforge") {
+    return (
+      <div className="relative w-full h-56 rounded-2xl overflow-hidden bg-[#070B16] border border-violet-400/25 p-4 flex flex-col justify-between">
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(circle at 78% 22%, rgba(167,139,250,0.24), transparent 58%), radial-gradient(circle at 18% 82%, rgba(56,189,248,0.18), transparent 55%)",
+          }}
+        />
+        <div className="relative z-10 flex items-center justify-between text-[10px] tracking-[0.18em] uppercase">
+          <span className="text-violet-200 font-semibold">NUSAFORGE.COM</span>
+          <span className="px-2 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-300/30 text-emerald-200">
+            ● LIVE MARKET
+          </span>
+        </div>
+        <div className="relative z-10 space-y-2.5">
+          <div className="p-3 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-semibold text-white">
+                Automated Multivendor Escrow
+              </p>
+              <p className="text-[10px] text-slate-400 mt-0.5">
+                Buyer → Auto-Verify → Vendor Delivery → Payout
+              </p>
+            </div>
+            <Gamepad2 className="w-5 h-5 text-violet-300 shrink-0" />
+          </div>
+          <div className="grid grid-cols-3 gap-2 text-[10px]">
+            <div className="p-2 rounded-lg bg-white/[0.03] border border-white/10 text-slate-300">
+              <span className="text-violet-300 block font-semibold">Vendors</span>
+              Verified
+            </div>
+            <div className="p-2 rounded-lg bg-white/[0.03] border border-white/10 text-slate-300">
+              <span className="text-sky-300 block font-semibold">Orders</span>
+              Auto-Route
+            </div>
+            <div className="p-2 rounded-lg bg-white/[0.03] border border-white/10 text-slate-300">
+              <span className="text-emerald-300 block font-semibold">Trade</span>
+              Structured
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === "umkm") {
+    return (
+      <div className="relative w-full h-56 rounded-2xl overflow-hidden bg-[#060B14] border border-amber-300/25 p-4 flex flex-col justify-between">
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(circle at 25% 25%, rgba(251,191,36,0.2), transparent 58%), radial-gradient(circle at 80% 80%, rgba(56,189,248,0.18), transparent 58%)",
+          }}
+        />
+        <div className="relative z-10 flex items-center justify-between text-[10px] tracking-[0.18em] uppercase">
+          <span className="text-amber-200 font-semibold">UMKM RESTO OS</span>
+          <span className="px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200">
+            INTERACTIVE DEMO
+          </span>
+        </div>
+        <div className="relative z-10 grid grid-cols-2 gap-2 text-[10px]">
+          <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10">
+            <span className="text-sky-300 font-semibold block">01 · QR Meja</span>
+            <span className="text-slate-300">Self-Order &amp; QRIS</span>
+          </div>
+          <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10">
+            <span className="text-amber-300 font-semibold block">02 · Kasir POS</span>
+            <span className="text-slate-300">Notif Real-Time</span>
+          </div>
+          <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10">
+            <span className="text-violet-300 font-semibold block">03 · Kitchen</span>
+            <span className="text-slate-300">Antrean &amp; Antar</span>
+          </div>
+          <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10">
+            <span className="text-emerald-300 font-semibold block">04 · Admin</span>
+            <span className="text-slate-300">Kontrol Stok Auto</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (type === "creator") {
     return (
       <div className="relative w-full h-56 rounded-2xl overflow-hidden bg-[#060B14] border border-white/10 p-4 flex flex-col justify-between">
@@ -65,8 +250,6 @@ function ProjectVisual({ type }: { type: "creator" | "social" | "branding" }) {
             AUTO-RENDER
           </span>
         </div>
-
-        {/* Simulated Video / Script Timeline Web App UI */}
         <div className="relative z-10 space-y-2.5 my-2">
           <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white/[0.04] border border-white/10">
             <div className="w-8 h-8 rounded-lg bg-sky-300/15 border border-sky-300/30 flex items-center justify-center shrink-0">
@@ -119,8 +302,6 @@ function ProjectVisual({ type }: { type: "creator" | "social" | "branding" }) {
             <span>+340%</span>
           </span>
         </div>
-
-        {/* Multi-channel growth bars + channel badges */}
         <div className="relative z-10 rounded-xl bg-white/[0.03] border border-white/10 p-3.5 space-y-3">
           <div className="flex items-end gap-1.5 h-16">
             {[28, 42, 38, 56, 62, 78, 86, 100].map((h, i) => (
@@ -155,8 +336,6 @@ function ProjectVisual({ type }: { type: "creator" | "social" | "branding" }) {
         <span>AUTO-BRANDING SYSTEM</span>
         <Layers className="w-3.5 h-3.5 text-sky-300" />
       </div>
-
-      {/* Live Brand Kit & Web UI Preview */}
       <div className="relative z-10 grid grid-cols-12 gap-2.5 my-1">
         <div className="col-span-5 rounded-xl p-3 bg-white/[0.04] border border-white/10 flex flex-col justify-between">
           <p className="text-[10px] text-slate-400">Palette Tokens</p>
@@ -183,43 +362,67 @@ function ProjectVisual({ type }: { type: "creator" | "social" | "branding" }) {
 }
 
 export function SelectedWorkSection() {
+  const [filter, setFilter] = useState<FilterType>("all");
+
+  const visibleProjects =
+    filter === "all"
+      ? PROJECTS
+      : PROJECTS.filter((p) => p.group === filter);
+
   return (
     <section
       id="work"
       className="relative py-24 sm:py-32 px-5 sm:px-10 bg-[#04060A] border-t border-white/[0.06]"
     >
       <div className="max-w-[1400px] mx-auto">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+        {/* Header + Filter Pills */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 text-[12px] tracking-[0.22em] text-sky-300/85 uppercase">
               <span className="w-1.5 h-1.5 rounded-full bg-sky-300" />
-              <span>Web Apps &amp; Agentic AI Automations</span>
+              <span>Featured Web Apps &amp; Agentic AI Portfolio</span>
             </div>
             <h2 className="text-[34px] sm:text-[48px] font-normal tracking-[-0.03em] leading-[1.08] text-white">
-              Systems That Create, Market &amp; Scale.
+              Live Web Apps &amp; Autonomous Systems.
             </h2>
           </div>
-          <p className="text-sm sm:text-[15px] text-slate-400 max-w-md leading-relaxed">
-            Real-world web applications and autonomous AI agents engineered for
-            automated content creation, social media marketing, and branding.
-          </p>
+
+          <div className="inline-flex items-center gap-1.5 p-1.5 rounded-full glass-pill self-start lg:self-auto">
+            {(
+              [
+                { id: "all", label: "All Portfolio (6)" },
+                { id: "webapp", label: "Live Web Apps (3)" },
+                { id: "ai", label: "Agentic AI (3)" },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setFilter(tab.id)}
+                className={`px-4 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                  filter === tab.id
+                    ? "bg-white text-[#05070C] font-semibold"
+                    : "text-slate-300 hover:text-white"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Cards Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {PROJECTS.map((project, idx) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {visibleProjects.map((project, idx) => {
             const Icon = project.icon;
             return (
               <motion.article
                 key={project.id}
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.65, delay: idx * 0.1 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.5, delay: (idx % 3) * 0.08 }}
                 className="group relative rounded-[26px] p-5 sm:p-6 bg-white/[0.02] border border-white/10 hover:border-sky-300/35 transition-all duration-300 flex flex-col justify-between overflow-hidden"
               >
-                {/* Hover top-edge subtle glow */}
                 <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sky-300/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
                 <div>
@@ -252,17 +455,37 @@ export function SelectedWorkSection() {
                       </span>
                     ))}
                   </div>
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-medium text-slate-200">
                       {project.metrics}
                     </span>
-                    <a
-                      href="#contact"
-                      className="inline-flex items-center gap-1 text-sky-300 hover:text-white transition-colors font-medium"
-                    >
-                      <span>Build Similar</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </a>
+                    {project.external ? (
+                      <a
+                        href={project.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-[#05070C] font-semibold hover:bg-sky-200 transition-colors shrink-0"
+                      >
+                        <span>{project.ctaLabel}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    ) : project.href.startsWith("/") ? (
+                      <Link
+                        href={project.href}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-[#05070C] font-semibold hover:bg-sky-200 transition-colors shrink-0"
+                      >
+                        <span>{project.ctaLabel}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </Link>
+                    ) : (
+                      <a
+                        href={project.href}
+                        className="inline-flex items-center gap-1 text-sky-300 hover:text-white transition-colors font-medium shrink-0"
+                      >
+                        <span>{project.ctaLabel}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </a>
+                    )}
                   </div>
                 </div>
               </motion.article>
