@@ -33,7 +33,7 @@ import type {
   UserRole,
 } from "@/types/panggunghub";
 
-const STORAGE_KEY = "panggunghub_bandung_state_v1";
+const STORAGE_KEY = "panggunghub_bandung_state_v2";
 
 interface PanggungHubContextValue {
   mode: "supabase" | "demo";

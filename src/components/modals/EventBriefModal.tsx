@@ -3,14 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import {
-  CheckCircle2,
-  Sparkles,
-  Users,
-  X,
-  FileText,
-  Percent,
-} from "lucide-react";
+import { CheckCircle2, FileText, Percent, Users, X } from "lucide-react";
 import {
   BANDUNG_AREAS,
   type BandungSpecificArea,
@@ -93,30 +86,30 @@ export function EventBriefModal({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         onClick={resetAndClose}
-        className="fixed inset-0 bg-slate-950/55 backdrop-blur-md"
+        className="fixed inset-0 bg-black/70 backdrop-blur-md"
       />
 
       <motion.div
-        initial={{ opacity: 0, y: 18, scale: 0.98 }}
+        initial={{ opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.22 }}
-        className="relative z-10 max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[28px] border border-white/80 bg-white/95 shadow-[0_32px_90px_-20px_rgba(30,27,75,0.35)] backdrop-blur-2xl"
+        className="relative z-10 max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[26px] border border-white/18 bg-[#241F1B]/92 text-[#F6F4F0] shadow-[0_36px_90px_-20px_rgba(0,0,0,0.85)] backdrop-blur-2xl"
       >
-        <div className="flex items-center justify-between border-b border-slate-200/80 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-white/12 px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-600 text-white">
-              <FileText className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/12 text-white">
+              <FileText className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2 className="text-[15px] font-medium text-white">
                 {targetEo
-                  ? `Ajukan Event Brief ke ${targetEo.company_name}`
+                  ? `Ajukan Brief ke ${targetEo.company_name}`
                   : "Buat Event Brief (Tender Mini Bandung)"}
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-[11px] text-white/55">
                 {targetEo
-                  ? `Pengajuan langsung ke Verified Partner · ${targetEo.area}`
-                  : "Terima hingga 5 proposal terkurasi dari EO & WO lokal Bandung Raya."}
+                  ? `Pengajuan langsung · ${targetEo.area}`
+                  : "Terima proposal terkurasi dari Verified EO & WO Bandung Raya."}
               </p>
             </div>
           </div>
@@ -124,7 +117,7 @@ export function EventBriefModal({
           <button
             onClick={resetAndClose}
             aria-label="Tutup form event brief"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/8 text-white/75 hover:bg-white hover:text-[#151210] cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -132,56 +125,58 @@ export function EventBriefModal({
 
         {createdBriefId ? (
           <div className="p-8 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-950/70 text-emerald-300">
               <CheckCircle2 className="h-7 w-7" />
             </div>
-            <p className="mt-4 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-600">
+            <p className="mt-4 text-[11px] uppercase tracking-[0.2em] text-emerald-300">
               Event Brief Terbit · #{createdBriefId}
             </p>
-            <h3 className="mt-2 text-xl font-semibold text-slate-900">
-              Brief Anda Siap Menerima Proposal EO/WO!
+            <h3 className="mt-2 text-xl font-medium text-white">
+              Brief Siap Menerima Proposal EO/WO
             </h3>
-            <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">
+            <p className="mx-auto mt-2 max-w-md text-[12.5px] text-white/65">
               {targetEo
-                ? `${targetEo.company_name} telah menerima notifikasi brief Anda.`
-                : `Seluruh Verified EO/WO di area ${area} dapat melihat tender mini ini dan mengirimkan penawaran di Dashboard Anda.`}
+                ? `${targetEo.company_name} telah menerima brief Anda.`
+                : `Verified EO/WO di area ${area} dapat melihat tender mini ini dan mengirim penawaran di Dashboard Anda.`}
             </p>
             {includeTalentBundle && (
-              <div className="mx-auto mt-4 inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3.5 py-1.5 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200">
+              <div className="mx-auto mt-4 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-950/60 px-3.5 py-1 text-[11px] text-emerald-300">
                 <Percent className="h-3.5 w-3.5" />
-                Bundling Talent Aktif — Diskon Paket 5% Terkunci
+                Bundling Talent Aktif · Diskon Paket 5%
               </div>
             )}
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
               <Link
                 href={dashboardHref}
                 onClick={resetAndClose}
-                className="rounded-full bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+                className="rounded-full bg-white px-5 py-2.5 text-[12px] font-medium text-[#151210]"
               >
-                Lihat di Dashboard Klien
+                Buka Dashboard Klien
               </Link>
               <button
                 onClick={resetAndClose}
-                className="rounded-full border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="rounded-full border border-white/18 bg-white/8 px-5 py-2.5 text-[12px] text-white/85 cursor-pointer"
               >
                 Tutup
               </button>
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4 p-6">
+          <form onSubmit={handleSubmit} className="space-y-4 p-6 text-[12px]">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Jenis Acara
-                </label>
+                <label className="block text-white/65">Jenis Acara</label>
                 <select
                   value={eventType}
                   onChange={(e) => setEventType(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                  className="mt-1.5 w-full rounded-xl border border-white/14 bg-white/6 px-3.5 py-2.5 text-white outline-none focus:border-white/35"
                 >
                   {EVENT_TYPES.map((t) => (
-                    <option key={t} value={t}>
+                    <option
+                      key={t}
+                      value={t}
+                      className="bg-[#1F1A17] text-white"
+                    >
                       {t}
                     </option>
                   ))}
@@ -189,18 +184,20 @@ export function EventBriefModal({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Area Bandung Raya
-                </label>
+                <label className="block text-white/65">Area Bandung Raya</label>
                 <select
                   value={area}
                   onChange={(e) =>
                     setArea(e.target.value as BandungSpecificArea)
                   }
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                  className="mt-1.5 w-full rounded-xl border border-white/14 bg-white/6 px-3.5 py-2.5 text-white outline-none focus:border-white/35"
                 >
                   {SPECIFIC_AREAS.map((a) => (
-                    <option key={a} value={a}>
+                    <option
+                      key={a}
+                      value={a}
+                      className="bg-[#1F1A17] text-white"
+                    >
                       {a}
                     </option>
                   ))}
@@ -210,24 +207,22 @@ export function EventBriefModal({
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Tanggal Acara
-                </label>
+                <label className="block text-white/65">Tanggal Acara</label>
                 <input
                   type="date"
                   required
                   value={eventDate}
                   onChange={(e) => setEventDate(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                  className="mt-1.5 w-full rounded-xl border border-white/14 bg-white/6 px-3.5 py-2.5 text-white outline-none focus:border-white/35"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-white/65">
                   Estimasi Tamu (Pax)
                 </label>
                 <div className="relative mt-1.5">
-                  <Users className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                  <Users className="pointer-events-none absolute left-3 top-3 h-3.5 w-3.5 text-white/40" />
                   <input
                     type="number"
                     min={20}
@@ -235,22 +230,24 @@ export function EventBriefModal({
                     required
                     value={guestCount}
                     onChange={(e) => setGuestCount(Number(e.target.value))}
-                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full rounded-xl border border-white/14 bg-white/6 py-2.5 pl-9 pr-3 text-white outline-none focus:border-white/35"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Rentang Bujet
-                </label>
+                <label className="block text-white/65">Rentang Bujet</label>
                 <select
                   value={budgetRange}
                   onChange={(e) => setBudgetRange(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                  className="mt-1.5 w-full rounded-xl border border-white/14 bg-white/6 px-3.5 py-2.5 text-white outline-none focus:border-white/35"
                 >
                   {BUDGET_RANGES.map((b) => (
-                    <option key={b} value={b}>
+                    <option
+                      key={b}
+                      value={b}
+                      className="bg-[#1F1A17] text-white"
+                    >
                       {b}
                     </option>
                   ))}
@@ -259,54 +256,52 @@ export function EventBriefModal({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-white/65">
                 Catatan Kebutuhan & Konsep Acara
               </label>
               <textarea
                 rows={3}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Ceritakan konsep acara, kebutuhan sound/lighting, dekorasi, atau preferensi venue di Bandung..."
-                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                placeholder="Ceritakan konsep acara, sound/lighting, dekorasi, atau preferensi venue..."
+                className="mt-1.5 w-full rounded-xl border border-white/14 bg-white/6 px-3.5 py-2.5 text-white placeholder:text-white/35 outline-none focus:border-white/35"
               />
             </div>
 
-            {/* Checkbox Bundling Talent Diskon 5% */}
-            <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 transition-colors hover:bg-indigo-50">
+            <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-white/16 bg-white/7 p-4 transition-colors hover:bg-white/10">
               <input
                 type="checkbox"
                 checked={includeTalentBundle}
                 onChange={(e) => setIncludeTalentBundle(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500"
+                className="mt-0.5 h-4 w-4 accent-white"
               />
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-semibold text-indigo-950">
+                  <span className="text-[13px] font-medium text-white">
                     Tambahkan Bundling Talent (Band / MC / DJ)
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
-                    <Sparkles className="h-3 w-3" />
+                  <span className="rounded-full border border-emerald-400/25 bg-emerald-950/60 px-2 py-0.5 text-[10px] text-emerald-300">
                     Diskon Paket 5%
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-indigo-900/70">
-                  EO/WO akan mengkurasi talent PanggungHub yang selaras dengan
-                  konsep acara Anda dalam satu tagihan Escrow terpadu.
+                <p className="mt-1 text-[11px] text-white/55">
+                  EO/WO mengkurasi talent PanggungHub dalam satu tagihan Escrow
+                  terpadu.
                 </p>
               </div>
             </label>
 
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="flex items-center justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={resetAndClose}
-                className="rounded-full border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="rounded-full border border-white/16 bg-white/6 px-5 py-2 text-white/80 hover:bg-white/12 cursor-pointer"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                className="rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 hover:from-indigo-700 hover:to-violet-700 cursor-pointer"
+                className="rounded-full bg-white px-6 py-2 font-medium text-[#151210] transition-opacity hover:opacity-92 cursor-pointer"
               >
                 Kirim Event Brief
               </button>
