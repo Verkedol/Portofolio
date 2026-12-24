@@ -1,3 +1,5 @@
+import type { MediaPlatform } from "@/lib/mediaEmbed";
+
 export type UserRole = "client" | "talent" | "eo_wo";
 
 export const BANDUNG_AREAS = [
@@ -26,6 +28,7 @@ export const TALENT_GENRES = [
 ] as const;
 export type TalentGenre = (typeof TALENT_GENRES)[number];
 
+export type TalentEntityType = "personal" | "band";
 export type EscrowStatus = "pending" | "held" | "released" | "cancelled";
 export type EventType = "public_event" | "open_gig";
 export type BriefStatus = "open" | "in_review" | "awarded" | "closed";
@@ -53,20 +56,55 @@ export interface TalentPackage {
   includes: string[];
 }
 
+export interface TalentMember {
+  name: string;
+  role: string;
+}
+
+export interface TalentSocialLinks {
+  instagram?: { handle: string; url: string; followers: string };
+  tiktok?: { handle: string; url: string; followers: string };
+  youtube?: { handle: string; url: string; followers: string };
+  facebook?: { handle: string; url: string; followers: string };
+}
+
+export interface MediaCatalogItem {
+  id: string;
+  title: string;
+  platform: MediaPlatform;
+  source_url: string;
+  embed_url: string;
+  thumbnail: string;
+  venue_note: string;
+  duration: string;
+  is_vertical?: boolean;
+}
+
 export interface TalentListing {
   id: string;
+  slug: string;
   profile_id: string;
+  entity_type: TalentEntityType;
   stage_name: string;
+  tagline: string;
   category: TalentCategory;
   genres: TalentGenre[];
   area: BandungSpecificArea;
   base_price: number;
   rating: number;
   review_count: number;
+  years_active: number;
+  completed_gigs: number;
   video_url: string;
   packages: TalentPackage[];
   bio: string;
+  extended_bio: string;
+  members?: TalentMember[];
+  technical_rider: string[];
+  social_links: TalentSocialLinks;
+  media_catalog: MediaCatalogItem[];
   cover_image: string;
+  banner_image: string;
   is_verified: boolean;
   highlight_tag?: string;
 }
@@ -95,7 +133,7 @@ export interface EventListing {
   venue: string;
   event_date: string;
   event_time: string;
-  budget: number; // ticket price for public_event (0 = Gratis), fee budget for open_gig
+  budget: number;
   description: string;
   needed_category?: TalentCategory;
   status: "open" | "closed" | "completed";

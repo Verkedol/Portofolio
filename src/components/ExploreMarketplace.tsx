@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
@@ -33,11 +34,9 @@ import {
   type EventListing,
   type TalentCategory,
   type TalentGenre,
-  type TalentListing,
 } from "@/types/panggunghub";
 import { formatIDR, formatShortIDR } from "@/data/bandungMockData";
 import { usePanggungHub } from "@/lib/panggunghubStore";
-import { TalentDetailModal } from "@/components/modals/TalentDetailModal";
 import { EventBriefModal } from "@/components/modals/EventBriefModal";
 import { ApplyGigModal } from "@/components/modals/ApplyGigModal";
 
@@ -47,13 +46,16 @@ type PriceFilter = "all" | "under_2m" | "2m_to_4m" | "over_4m";
 
 interface ExploreMarketplaceProps {
   dashboardHref?: string;
+  talentBasePath?: string;
   hqBackHref?: string;
 }
 
 export function ExploreMarketplace({
   dashboardHref = "/dashboard",
+  talentBasePath = "/talent",
   hqBackHref,
 }: ExploreMarketplaceProps) {
+  const router = useRouter();
   const {
     currentUser,
     talents,
@@ -81,7 +83,6 @@ export function ExploreMarketplace({
   const [heroSlide, setHeroSlide] = useState(0);
 
   // Modals
-  const [activeTalent, setActiveTalent] = useState<TalentListing | null>(null);
   const [briefModalOpen, setBriefModalOpen] = useState(false);
   const [briefTargetEo, setBriefTargetEo] = useState<EoProfile | null>(null);
   const [applyingGig, setApplyingGig] = useState<EventListing | null>(null);
@@ -105,9 +106,13 @@ export function ExploreMarketplace({
           "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1600&q=85",
         posterTitle: "SENJA DI BRAGA",
         posterSub: "LIVE SESSIONS · BANDUNG",
-        primaryLabel: "Detail & Booking",
+        primaryLabel: "Lihat Profil & Booking",
         secondaryLabel: "Buat Event Brief",
-        onPrimary: () => setActiveTalent(talents[0] || null),
+        onPrimary: () => {
+          if (talents[0]) {
+            router.push(`${talentBasePath}/${talents[0].slug}`);
+          }
+        },
       },
       {
         id: "slide-eo",
@@ -143,7 +148,7 @@ export function ExploreMarketplace({
         },
       },
     ],
-    [talents, eoProfiles]
+    [talents, eoProfiles, router, talentBasePath]
   );
 
   const currentSlide = heroSlides[heroSlide] || heroSlides[0];
@@ -897,7 +902,9 @@ export function ExploreMarketplace({
                           return (
                             <article
                               key={talent.id}
-                              onClick={() => setActiveTalent(talent)}
+                              onClick={() =>
+                                router.push(`${talentBasePath}/${talent.slug}`)
+                              }
                               className="group relative flex cursor-pointer flex-col overflow-hidden rounded-[18px] border border-white/12 bg-[#1A1614]/84 shadow-[0_16px_32px_-16px_rgba(0,0,0,0.75)] transition-all duration-300 hover:-translate-y-1 hover:border-white/25"
                             >
                               {/* 3:4 Portrait Cover Image */}
@@ -926,9 +933,12 @@ export function ExploreMarketplace({
                                   />
                                 </button>
 
-                                {/* Bottom-left Overlapping Frosted Category Pill */}
+                                {/* Bottom-left Overlapping Frosted Category + Band/Personal Pill */}
                                 <span className="absolute bottom-2.5 left-2.5 rounded-full border border-white/15 bg-black/55 px-2.5 py-0.5 text-[10px] font-normal text-white/90 backdrop-blur-md">
-                                  {talent.category}
+                                  {talent.category} ·{" "}
+                                  {talent.entity_type === "band"
+                                    ? "Band"
+                                    : "Solo"}
                                 </span>
                               </div>
 
@@ -1201,12 +1211,6 @@ export function ExploreMarketplace({
       </div>
 
       {/* MODALS */}
-      <TalentDetailModal
-        talent={activeTalent}
-        onClose={() => setActiveTalent(null)}
-        dashboardHref={dashboardHref}
-      />
-
       <EventBriefModal
         open={briefModalOpen}
         targetEo={briefTargetEo}

@@ -26,6 +26,7 @@ import type {
   EventListing,
   EventType,
   GigApplication,
+  MediaCatalogItem,
   TalentCategory,
   TalentListing,
   TalentPackage,
@@ -33,7 +34,7 @@ import type {
   UserRole,
 } from "@/types/panggunghub";
 
-const STORAGE_KEY = "panggunghub_bandung_state_v2";
+const STORAGE_KEY = "panggunghub_bandung_state_v3";
 
 interface PanggungHubContextValue {
   mode: "supabase" | "demo";
@@ -118,6 +119,7 @@ interface PanggungHubContextValue {
     bio: string,
     packages: TalentPackage[]
   ) => void;
+  addTalentMediaItem: (talentId: string, item: MediaCatalogItem) => void;
 }
 
 const PanggungHubContext = createContext<PanggungHubContextValue | null>(null);
@@ -589,6 +591,16 @@ export function PanggungHubProvider({
     );
   };
 
+  const addTalentMediaItem = (talentId: string, item: MediaCatalogItem) => {
+    setTalents((prev) =>
+      prev.map((t) =>
+        t.id === talentId
+          ? { ...t, media_catalog: [item, ...t.media_catalog] }
+          : t
+      )
+    );
+  };
+
   return (
     <PanggungHubContext.Provider
       value={{
@@ -616,6 +628,7 @@ export function PanggungHubProvider({
         applyToOpenGig,
         updateGigApplicationStatus,
         updateTalentProfileAndPackages,
+        addTalentMediaItem,
       }}
     >
       {children}

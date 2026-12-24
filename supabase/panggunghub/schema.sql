@@ -25,8 +25,11 @@ create table if not exists public.profiles (
 -- -----------------------------------------------------------------------------
 create table if not exists public.talents (
   id uuid primary key default gen_random_uuid(),
+  slug text unique,
   profile_id uuid not null references public.profiles(id) on delete cascade,
+  entity_type text not null default 'personal' check (entity_type in ('personal', 'band')),
   stage_name text not null,
+  tagline text not null default '',
   category text not null check (category in ('Band', 'Penyanyi', 'MC', 'DJ')),
   genres text[] not null default '{}',
   base_price integer not null check (base_price >= 0),
@@ -34,6 +37,9 @@ create table if not exists public.talents (
   review_count integer not null default 0,
   video_url text,
   packages jsonb not null default '[]'::jsonb,
+  members jsonb not null default '[]'::jsonb,
+  social_links jsonb not null default '{}'::jsonb,
+  media_catalog jsonb not null default '[]'::jsonb,
   bio text not null default '',
   cover_image text,
   created_at timestamptz not null default now()
