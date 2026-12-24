@@ -24,6 +24,7 @@ import {
   Wrench,
   Gauge,
   KeyRound,
+  Mic2,
 } from "lucide-react";
 
 type FilterType = "all" | "webapp" | "business" | "iot" | "ai";
@@ -54,6 +55,23 @@ interface ShowcaseItem {
 }
 
 const PROJECTS: ShowcaseItem[] = [
+  {
+    id: "panggunghub-bandung",
+    group: "webapp",
+    category: "READING LIBRARY UI · FULL-STACK MARKETPLACE",
+    title: "PanggungHub Bandung — One-Stop Event Ecosystem",
+    description:
+      "Full-stack Bandung Raya event ecosystem connecting Clients, Talents (Band, Singer, MC, DJ) & Verified EO/WO in a spatial Reading Library layout with 5% Escrow Booking, Event Brief Mini-Tender, Open Gigs, Supabase SQL/RLS & 3-Role Dashboard.",
+    metrics: "3 Roles · Escrow 5% · Supabase SQL & RLS",
+    stack: ["Next.js + Supabase", "Reading Library UI", "Escrow 5%", "3-Role Auth"],
+    icon: Mic2,
+    href: "/demo/panggunghub",
+    ctaLabel: "Launch Ecosystem",
+    image:
+      "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1200&q=85",
+    badgeText: "Full-Stack · Bandung",
+    visualType: "image",
+  },
   {
     id: "astrajingga-tour",
     group: "webapp",
@@ -508,7 +526,7 @@ export function SelectedWorkSection() {
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 text-[12px] tracking-[0.22em] text-sky-300/85 uppercase">
               <span className="w-1.5 h-1.5 rounded-full bg-sky-300" />
-              <span>15 Live Web Apps, Business Demos, IoT &amp; Agentic AI</span>
+              <span>16 Live Web Apps, Business Demos, IoT &amp; Agentic AI</span>
             </div>
             <h2 className="text-[34px] sm:text-[48px] font-normal tracking-[-0.03em] leading-[1.08] text-white">
               Live Web Apps, IoT &amp; Autonomous Systems.
@@ -518,8 +536,8 @@ export function SelectedWorkSection() {
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-1 p-1.5 rounded-full glass-pill self-start lg:self-auto shrink-0">
             {(
               [
-                { id: "all", label: "All (15)" },
-                { id: "webapp", label: "Flagship (3)" },
+                { id: "all", label: "All (16)" },
+                { id: "webapp", label: "Flagship (4)" },
                 { id: "business", label: "Business & UMKM (6)" },
                 { id: "iot", label: "IoT (3)" },
                 { id: "ai", label: "Agentic AI (3)" },
